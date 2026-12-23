@@ -1,0 +1,24 @@
+# 前端与小程序依赖及打包产物
+node_modules/
+frontend/dist/
+miniprogram/miniprogram_npm/
+miniprogram/project.private.config.json
+
+# 后端 Maven 编译产物与日志
+backend/target/
+*.jar
+logs/
+*.log
+
+# 敏感配置与密钥文件
+*.env
+.env*
+qianfan.env
+*.key
+*.pem
+
+# IDE 与系统文件
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

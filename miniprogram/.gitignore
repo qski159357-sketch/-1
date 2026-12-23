@@ -1,0 +1,34 @@
+# ==================== 微信小程序开发工具与私有配置 ====================
+# 微信开发者工具本地私有配置（含个人调试设置，不建议上传）
+project.private.config.json
+
+# 微信 npm 构建产物与依赖包
+node_modules/
+miniprogram_npm/
+
+# ==================== 敏感配置与环境变量 ====================
+.env
+.env.local
+.env.*.local
+*.key
+*.pem
+
+# ==================== 编辑器与系统自动生成文件 ====================
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ==================== 日志与临时文件 ====================
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.tmp
+*.bak
