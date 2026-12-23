@@ -1,0 +1,122 @@
+<view class="ana-page">
+  <!-- 顶部标题栏 -->
+  <view class="ana-header">
+    <view class="ana-title-row">
+      <text class="ana-logo">📊</text>
+      <text class="ana-title">数据分析</text>
+    </view>
+    <text class="ana-subtitle">基于 campus_dining 实时业务数据执行多维分析，筛选条件真实生效</text>
+  </view>
+
+  <!-- 分析条件卡片 -->
+  <view class="ana-card">
+    <view class="card-head">
+      <text class="card-title">分析条件</text>
+      <text class="sample-badge" wx:if="{{data}}">样本：{{data.totalCount}}</text>
+    </view>
+
+    <view class="filter-item">
+      <text class="filter-label">分析类型</text>
+      <picker mode="selector" range="{{typeOptions}}" range-key="label" value="{{typeIdx}}" bindchange="onTypeChange">
+        <view class="picker-box">
+          <text>{{typeOptions[typeIdx].label}}</text>
+          <text class="arrow">▾</text>
+        </view>
+      </picker>
+    </view>
+
+    <view class="two-col">
+      <view class="filter-item col-half">
+        <text class="filter-label">高校</text>
+        <picker mode="selector" range="{{univOptions}}" range-key="name" value="{{univIdx}}" bindchange="onUnivChange">
+          <view class="picker-box">
+            <text class="ellipsis">{{univOptions[univIdx].name}}</text>
+            <text class="arrow">▾</text>
+          </view>
+        </picker>
+      </view>
+      <view class="filter-item col-half">
+        <text class="filter-label">食堂</text>
+        <picker mode="selector" range="{{canteenOptions}}" range-key="name" value="{{canteenIdx}}" bindchange="onCanteenChange">
+          <view class="picker-box">
+            <text class="ellipsis">{{canteenOptions[canteenIdx].name}}</text>
+            <text class="arrow">▾</text>
+          </view>
+        </picker>
+      </view>
+    </view>
+
+    <view class="filter-item">
+      <text class="filter-label">时间范围（按业务时间）</text>
+      <picker mode="selector" range="{{timeOptions}}" range-key="label" value="{{timeIdx}}" bindchange="onTimeChange">
+        <view class="picker-box">
+          <text>{{timeOptions[timeIdx].label}}</text>
+          <text class="arrow">▾</text>
+        </view>
+      </picker>
+    </view>
+
+    <button class="btn-analyze" disabled="{{loading}}" bindtap="runAnalysis">
+      {{loading ? '分析计算中...' : '▶ 开始分析'}}
+    </button>
+  </view>
+
+  <!-- 分析结果（双轴柱状 + 占比折线图） -->
+  <view class="ana-card">
+    <view class="card-head">
+      <text class="card-title">分析结果 · {{data ? data.mainTitle : '菜品价格区间分布'}}</text>
+    </view>
+    <view class="legend-row">
+      <view class="legend-item"><text class="dot dot-bar"></text><text>{{data ? data.mainMetricName : '菜品数量'}}</text></view>
+      <view class="legend-item"><text class="dot dot-line"></text><text>占比(%)</text></view>
+    </view>
+    <canvas type="2d" id="mainChart" class="chart-canvas"></canvas>
+    <view class="mini-grid" wx:if="{{data && data.mainChart && data.mainChart.length}}">
+      <view class="mini-stat" wx:for="{{data.mainChart}}" wx:key="label">
+        <text class="ms-label">{{item.label}}</text>
+        <text class="ms-val">{{item.count}} <text class="ms-pct">({{item.percent}}%)</text></text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 食堂菜品均价对比（多彩柱状图） -->
+  <view class="ana-card">
+    <view class="card-head">
+      <text class="card-title">食堂菜品均价对比</text>
+      <text class="card-sub">单位：元/份</text>
+    </view>
+    <canvas type="2d" id="compareChart" class="chart-canvas"></canvas>
+  </view>
+
+  <!-- 菜品分类分布（环形图 + 图例） -->
+  <view class="ana-card">
+    <view class="card-head">
+      <text class="card-title">菜品分类分布</text>
+      <text class="card-sub">在售菜品结构占比</text>
+    </view>
+    <view class="donut-wrap">
+      <canvas type="2d" id="donutChart" class="donut-canvas"></canvas>
+      <view class="donut-legend">
+        <view class="dl-item" wx:for="{{categoryLegend}}" wx:key="name">
+          <text class="dl-dot" style="background: {{item.color}};"></text>
+          <text class="dl-name">{{item.name}}</text>
+          <text class="dl-val">{{item.value}}道 ({{item.pct}}%)</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 分析结论 -->
+  <view class="ana-card">
+    <view class="card-head">
+      <text class="card-title">分析结论（根据当前筛选条件的真实数据自动生成）</text>
+    </view>
+    <view wx:if="{{data && data.conclusions && data.conclusions.length}}" class="conc-list">
+      <view class="conc-item" wx:for="{{data.conclusions}}" wx:key="*this">
+        <text class="conc-num">{{index + 1}}</text>
+        <text class="conc-text">{{item}}</text>
+      </view>
+    </view>
+    <view wx:else class="empty-tip">点击「▶ 开始分析」生成实时数据结论</view>
+  </view>
+</view>

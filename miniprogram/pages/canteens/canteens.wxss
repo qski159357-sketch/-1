@@ -1,0 +1,158 @@
+.canteens-page {
+  min-height: 100vh;
+  background: #f5f6f8;
+  padding-bottom: 48rpx;
+}
+.top-bar {
+  background: linear-gradient(180deg, #e4532c 0%, #ef6237 100%);
+  padding: 16rpx 24rpx 22rpx;
+  color: #ffffff;
+}
+.school-title {
+  font-size: 28rpx;
+  font-weight: 800;
+  margin-bottom: 14rpx;
+}
+.search-box {
+  display: flex;
+  align-items: center;
+  background: #ffffff;
+  border-radius: 999rpx;
+  padding: 12rpx 22rpx;
+}
+.search-icon { font-size: 26rpx; margin-right: 10rpx; }
+.search-input { flex: 1; font-size: 25rpx; color: #0f172a; }
+.search-clear { font-size: 24rpx; color: #94a3b8; padding-left: 10rpx; }
+
+.canteen-tabs {
+  background: #e4532c;
+  padding: 4rpx 24rpx 16rpx;
+  white-space: nowrap;
+}
+.canteen-tabs-row { display: inline-flex; gap: 24rpx; }
+.ct-chip {
+  padding: 6rpx 4rpx 10rpx;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 25rpx;
+  font-weight: 600;
+  border-bottom: 4rpx solid transparent;
+}
+.ct-chip.active {
+  color: #ffffff;
+  font-weight: 900;
+  border-bottom-color: #ffffff;
+}
+
+.sort-bar {
+  display: flex;
+  justify-content: space-around;
+  background: #ffffff;
+  padding: 18rpx 16rpx;
+  border-bottom: 1rpx solid #f1f5f9;
+}
+.sort-item { font-size: 25rpx; color: #64748b; font-weight: 600; }
+.sort-item.active { color: #e4532c; font-weight: 800; }
+
+.canteen-list { padding: 20rpx 22rpx; }
+.empty-box {
+  background: #ffffff;
+  border-radius: 20rpx;
+  padding: 48rpx;
+  text-align: center;
+  color: #64748b;
+}
+.canteen-card {
+  background: #ffffff;
+  border-radius: 22rpx;
+  padding: 22rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 6rpx 18rpx rgba(15, 23, 42, 0.05);
+}
+.canteen-top {
+  display: flex;
+  align-items: flex-start;
+}
+/* 1:1 正方形商家专属招牌 */
+.signboard-avatar {
+  width: 176rpx;
+  height: 176rpx;
+  border-radius: 16rpx;
+  margin-right: 20rpx;
+  flex-shrink: 0;
+  background: #f1f5f9;
+  border: 2rpx solid #f1f5f9;
+  box-shadow: 0 4rpx 12rpx rgba(15, 23, 42, 0.08);
+}
+.canteen-main { flex: 1; min-width: 0; }
+.canteen-name-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10rpx;
+}
+.canteen-name {
+  font-size: 32rpx;
+  font-weight: 900;
+  color: #111827;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.open-badge {
+  font-size: 21rpx;
+  font-weight: 700;
+  color: #ffffff;
+  background: #52c45a;
+  padding: 4rpx 16rpx;
+  border-radius: 8rpx;
+  flex-shrink: 0;
+}
+.canteen-stats-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8rpx;
+}
+.sales-orange { font-size: 23rpx; color: #e4532c; font-weight: 700; }
+.eta-txt { font-size: 22rpx; color: #475569; }
+.canteen-loc {
+  font-size: 23rpx;
+  color: #334155;
+  margin-top: 6rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stall-notice-box {
+  margin-top: 10rpx;
+  padding: 10rpx 14rpx;
+  background: #fff3ea;
+  border-radius: 10rpx;
+  font-size: 21rpx;
+  color: #c2410c;
+  line-height: 1.45;
+}
+
+.preview-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12rpx;
+  margin-top: 16rpx;
+}
+.preview-item { display: flex; flex-direction: column; }
+.preview-img {
+  width: 100%;
+  height: 120rpx;
+  border-radius: 12rpx;
+  background: #f1f5f9;
+}
+.preview-name {
+  font-size: 21rpx;
+  color: #1e293b;
+  font-weight: 600;
+  margin-top: 6rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.preview-price { font-size: 22rpx; font-weight: 800; color: #e4532c; margin-top: 2rpx; }

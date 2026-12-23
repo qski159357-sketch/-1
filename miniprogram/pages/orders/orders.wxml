@@ -1,0 +1,45 @@
+<view class="page-pad">
+  <view class="hero" style="padding:24rpx 28rpx;">
+    <view class="row-between">
+      <text class="title">📦 {{user.university_short || '本校'}} · 外卖配送中心</text>
+      <text style="font-size:24rpx;text-decoration:underline;" bindtap="loadOrders">刷新 ↻</text>
+    </view>
+    <view style="font-size:24rpx;opacity:.9;margin-top:6rpx;">
+      {{user.role==='RIDER' ? '配送员模式：可抢单取餐与确认送达' : (user.role==='MERCHANT' ? '商家模式：可接单制作并查看骑手取餐状态' : '实时追踪本校外卖配送进度')}}
+    </view>
+  </view>
+
+  <!-- 状态筛选栏 -->
+  <view style="display:flex;gap:12rpx;margin-bottom:20rpx;flex-wrap:wrap;">
+    <view wx:for="{{filters}}" wx:key="code" class="tag {{activeFilter===item.code?'tag-active':''}}" style="padding:10rpx 22rpx;" bindtap="setFilter" data-code="{{item.code}}">
+      {{item.label}}
+    </view>
+  </view>
+
+  <view wx:if="{{!filteredOrders.length}}" class="card" style="text-align:center;color:#64748b;">当前分类暂无订单</view>
+
+  <view wx:for="{{filteredOrders}}" wx:key="id" class="card">
+    <view class="row-between">
+      <text style="font-weight:800;font-size:30rpx;">{{item.canteen_name}}</text>
+      <text class="tag {{item.status==='COMPLETED'?'tag-green':'tag-blue'}}">{{statusMap[item.status] || item.status}}</text>
+    </view>
+    <view class="muted" style="margin:8rpx 0;">单号：{{item.order_no}} · 实付 ¥{{item.total_amount}}（含配送费 ¥{{item.delivery_fee}}）</view>
+    <view style="font-size:26rpx;margin:6rpx 0;font-weight:600;">📍 {{item.delivery_address}}（{{item.student_name}} {{item.student_phone}}）</view>
+    <view style="display:flex;gap:12rpx;flex-wrap:wrap;margin:10rpx 0;">
+      <text wx:if="{{item.estimated_delivery_str}}" class="tag tag-blue">⏱️ 预计送达：{{item.estimated_delivery_str}}</text>
+      <text wx:if="{{item.delivered_time_str}}" class="tag tag-green">✅ 实际送达：{{item.delivered_time_str}}</text>
+    </view>
+    <view wx:if="{{item.items && item.items.length}}" style="margin:8rpx 0;padding:10rpx 14rpx;background:#f8fafc;border-radius:12rpx;font-size:24rpx;color:#334155;">
+      菜品：<text wx:for="{{item.items}}" wx:for-item="it" wx:key="id">{{it.dish_name}}×{{it.quantity}} </text>
+    </view>
+    <view wx:if="{{item.rider_name}}" class="muted">🛵 配送骑手：{{item.rider_name}}（{{item.rider_phone}}）</view>
+    <view wx:if="{{item.remark}}" class="muted" style="margin-top:4rpx;">备注：{{item.remark}}</view>
+
+    <!-- 角色操作按钮 -->
+    <view style="margin-top:16rpx;display:flex;gap:12rpx;flex-wrap:wrap;">
+      <button wx:if="{{(user.role==='MERCHANT' || user.role==='ADMIN') && item.status==='PENDING'}}" size="mini" class="btn-primary" bindtap="changeStatus" data-id="{{item.id}}" data-status="PREPARING">🍳 商家接单制作</button>
+      <button wx:if="{{(user.role==='RIDER' || user.role==='ADMIN') && (item.status==='PENDING' || item.status==='PREPARING')}}" size="mini" class="btn-primary" bindtap="acceptOrder" data-id="{{item.id}}">🛵 抢单开始配送</button>
+      <button wx:if="{{(user.role==='RIDER' || user.role==='ADMIN') && item.status==='DELIVERING'}}" size="mini" class="btn-green" bindtap="changeStatus" data-id="{{item.id}}" data-status="COMPLETED">✅ 确认已送达</button>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,35 @@
+{
+  "pages": [
+    "pages/login/login",
+    "pages/index/index",
+    "pages/canteens/canteens",
+    "pages/canteen/canteen",
+    "pages/dish/dish",
+    "pages/orders/orders",
+    "pages/complaints/complaints",
+    "pages/reviews/reviews",
+    "pages/ai/ai",
+    "pages/analytics/analytics",
+    "pages/profile/profile"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#e4532c",
+    "navigationBarTitleText": "智膳校园",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#f5f6f8"
+  },
+  "tabBar": {
+    "color": "#64748b",
+    "selectedColor": "#e4532c",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      { "pagePath": "pages/index/index", "text": "本校食堂" },
+      { "pagePath": "pages/orders/orders", "text": "外卖配送" },
+      { "pagePath": "pages/complaints/complaints", "text": "投诉反馈" },
+      { "pagePath": "pages/profile/profile", "text": "个人中心" }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

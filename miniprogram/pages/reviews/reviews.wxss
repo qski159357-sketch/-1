@@ -1,0 +1,70 @@
+.star-box {
+  background: #fffbeb;
+  border: 2rpx solid #fde68a;
+  border-radius: 16rpx;
+  padding: 16rpx 20rpx;
+  margin-bottom: 18rpx;
+}
+.star-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8rpx;
+}
+.star-row:last-child { margin-bottom: 0; }
+.star-label {
+  width: 120rpx;
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #475569;
+}
+.star-group {
+  display: flex;
+  gap: 10rpx;
+}
+.star-icon {
+  font-size: 44rpx;
+  color: #cbd5e1;
+  line-height: 1;
+}
+.star-icon.sm { font-size: 36rpx; }
+.star-icon.active { color: #f59e0b; }
+.star-val {
+  margin-left: 14rpx;
+  font-size: 23rpx;
+  font-weight: 700;
+  color: #d97706;
+}
+.edit-box {
+  margin-top: 12rpx;
+  padding: 16rpx;
+  background: #fff7ed;
+  border: 2rpx solid #fed7aa;
+  border-radius: 14rpx;
+}
+.btn-edit {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border-radius: 999rpx;
+  font-size: 22rpx;
+  font-weight: 700;
+  border: none;
+  margin: 0;
+}
+.btn-del {
+  background: #fee2e2;
+  color: #dc2626;
+  border-radius: 999rpx;
+  font-size: 22rpx;
+  font-weight: 700;
+  border: none;
+  margin: 0;
+}
+.btn-cancel {
+  background: #e2e8f0;
+  color: #334155;
+  border-radius: 999rpx;
+  font-size: 22rpx;
+  font-weight: 700;
+  border: none;
+  margin: 0;
+}

@@ -1,0 +1,67 @@
+<view class="login-bg">
+  <view class="login-card">
+    <view class="logo-area">
+      <text class="logo-title">🍱 智膳校园</text>
+      <text class="muted">哈尔滨高校专属 · 校内封闭食堂外卖与点评小程序</text>
+    </view>
+
+    <view class="mode-tabs">
+      <view class="mode-tab {{mode==='login'?'active':''}}" bindtap="setMode" data-mode="login">账号登录</view>
+      <view class="mode-tab {{mode==='register'?'active':''}}" bindtap="setMode" data-mode="register">新成员注册</view>
+    </view>
+
+    <!-- 登录 -->
+    <block wx:if="{{mode==='login'}}">
+      <view class="role-row">
+        <view wx:for="{{roles}}" wx:key="code" class="role-item {{loginRole===item.code?'active':''}}" bindtap="pickRole" data-idx="{{index}}">
+          <text class="role-icon">{{item.icon}}</text>
+          <text class="role-name">{{item.label}}</text>
+        </view>
+      </view>
+      <input class="input-box" placeholder="请输入用户名" value="{{username}}" bindinput="onInput" data-field="username" />
+      <input class="input-box" placeholder="请输入密码" password value="{{password}}" bindinput="onInput" data-field="password" />
+      <button class="btn-primary" bindtap="doLogin">立即登录</button>
+      <view class="demo-tip">
+        <text>演示账号：student / rider / merchant (密码 123456) · admin (admin123)</text>
+      </view>
+    </block>
+
+    <!-- 注册 -->
+    <block wx:else>
+      <view class="avatar-pick-wrap" bindtap="chooseAvatar">
+        <image wx:if="{{avatarPreview}}" src="{{avatarPreview}}" mode="aspectFill" class="avatar-pick-img" />
+        <view wx:else class="avatar-pick-placeholder">📷</view>
+        <text class="avatar-pick-tip">{{avatarPreview ? '点击更换头像' : '点击上传个人头像（可选）'}}</text>
+      </view>
+      <picker mode="selector" range="{{regRoles}}" range-key="label" value="{{regRoleIdx}}" bindchange="onRegRoleChange">
+        <view class="input-box row-between">
+          <text>注册身份：{{regRoles[regRoleIdx].label}}</text>
+          <text class="muted">选择 ›</text>
+        </view>
+      </picker>
+      <picker mode="selector" range="{{universities}}" range-key="name" value="{{univIdx}}" bindchange="onUnivChange">
+        <view class="input-box row-between">
+          <text>所属学校：{{universities[univIdx].name || '加载中...'}}</text>
+          <text class="muted">必选 ›</text>
+        </view>
+      </picker>
+      <input class="input-box" placeholder="学号/工号（学生必填，如 2024020888）" value="{{studentNo}}" bindinput="onInput" data-field="studentNo" />
+      <input class="input-box" placeholder="真实姓名（如 张思远）" value="{{nickname}}" bindinput="onInput" data-field="nickname" />
+      <input class="input-box" placeholder="登录用户名（≥3位）" value="{{username}}" bindinput="onInput" data-field="username" />
+      <input class="input-box" placeholder="登录密码（≥4位）" password value="{{password}}" bindinput="onInput" data-field="password" />
+      <input class="input-box" placeholder="联系电话" value="{{phone}}" bindinput="onInput" data-field="phone" />
+      <block wx:if="{{regRoles[regRoleIdx].code === 'MERCHANT'}}">
+        <input class="input-box" placeholder="商家店名 / 档口名称（如 1F-东北风味）" value="{{shopName}}" bindinput="onInput" data-field="shopName" />
+        <view class="upload-box" bindtap="chooseShopImage">
+          <image wx:if="{{shopImagePreview}}" src="{{shopImagePreview}}" mode="aspectFill" class="upload-preview" />
+          <view wx:else class="upload-placeholder">
+            <text style="font-size:38rpx;">🏪</text>
+            <text class="muted" style="margin-top:6rpx;">点击上传店铺 / 档口门头图片（可选）</text>
+          </view>
+        </view>
+      </block>
+      <input wx:else class="input-box" placeholder="宿舍地址 / 配送片区" value="{{dormAddress}}" bindinput="onInput" data-field="dormAddress" />
+      <button class="btn-green" bindtap="doRegister">提交注册并进入本校食堂</button>
+    </block>
+  </view>
+</view>

@@ -1,0 +1,81 @@
+.login-bg {
+  min-height: 100vh;
+  padding: 40rpx 32rpx;
+  background: linear-gradient(150deg, #0f172a 0%, #1e293b 50%, #c2410c 100%);
+  display: flex;
+  align-items: center;
+}
+.login-card {
+  width: 100%;
+  background: #ffffff;
+  border-radius: 32rpx;
+  padding: 40rpx 32rpx;
+  box-shadow: 0 24rpx 60rpx rgba(0, 0, 0, 0.35);
+}
+.logo-area { text-align: center; margin-bottom: 28rpx; }
+.logo-title { display: block; font-size: 44rpx; font-weight: 800; color: #0f172a; margin-bottom: 8rpx; }
+.mode-tabs { display: flex; gap: 16rpx; margin-bottom: 24rpx; }
+.mode-tab {
+  flex: 1; text-align: center; padding: 16rpx; border-radius: 999rpx;
+  background: #f1f5f9; color: #475569; font-weight: 700; font-size: 26rpx;
+}
+.mode-tab.active { background: #ff6b35; color: #ffffff; }
+.role-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12rpx; margin-bottom: 24rpx; }
+.role-item {
+  border: 3rpx solid #e2e8f0; border-radius: 18rpx; padding: 16rpx 6rpx;
+  text-align: center; background: #f8fafc;
+}
+.role-item.active { border-color: #ff6b35; background: #fff4ef; color: #ea580c; }
+.role-icon { display: block; font-size: 36rpx; }
+.role-name { font-size: 22rpx; font-weight: 700; }
+.demo-tip { margin-top: 22rpx; padding: 16rpx; background: #f8fafc; border-radius: 16rpx; font-size: 22rpx; color: #64748b; text-align: center; }
+
+.upload-box {
+  background: #f8fafc;
+  border: 2rpx dashed #cbd5e1;
+  border-radius: 16rpx;
+  margin-bottom: 18rpx;
+  overflow: hidden;
+}
+.upload-placeholder {
+  height: 160rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.upload-preview {
+  width: 100%;
+  height: 220rpx;
+  display: block;
+}
+
+.avatar-pick-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 22rpx;
+}
+.avatar-pick-img {
+  width: 132rpx;
+  height: 132rpx;
+  border-radius: 50%;
+  border: 4rpx solid #fed7aa;
+}
+.avatar-pick-placeholder {
+  width: 132rpx;
+  height: 132rpx;
+  border-radius: 50%;
+  background: #fff4ef;
+  border: 3rpx dashed #fb923c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48rpx;
+}
+.avatar-pick-tip {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: #ea580c;
+  font-weight: 700;
+}

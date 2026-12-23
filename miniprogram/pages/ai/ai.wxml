@@ -1,0 +1,45 @@
+<view class="ai-page">
+  <view class="ai-header">
+    <view class="row-between">
+      <text class="ai-title">🤖 智膳校园 AI 智能客服</text>
+      <text class="ai-badge">百度千帆 ERNIE-5.1</text>
+    </view>
+    <view class="ai-sub">已实时同步本校食堂菜单、档口与个人订单送达时间</view>
+  </view>
+
+  <!-- 快捷提问区 -->
+  <view class="quick-wrap">
+    <view
+      wx:for="{{quickPrompts}}"
+      wx:key="*this"
+      class="quick-chip"
+      bindtap="tapQuick"
+      data-q="{{item}}"
+    >{{item}}</view>
+  </view>
+
+  <!-- 聊天记录 -->
+  <view class="chat-list">
+    <view wx:for="{{messages}}" wx:key="index" class="msg-row {{item.role}}">
+      <view class="msg-bubble {{item.role}}">
+        <text user-select="true">{{item.text}}</text>
+      </view>
+    </view>
+    <view wx:if="{{loading}}" class="msg-row bot">
+      <view class="msg-bubble bot muted">✨ 百度千帆 AI 正在思考中...</view>
+    </view>
+  </view>
+
+  <!-- 底部输入栏 -->
+  <view class="ai-input-bar">
+    <input
+      class="ai-input"
+      placeholder="输入您的问题，如：查我的订单 / 推荐本校好吃的..."
+      value="{{input}}"
+      bindinput="onInput"
+      confirm-type="send"
+      bindconfirm="send"
+    />
+    <button class="ai-send-btn" disabled="{{loading}}" bindtap="send">{{loading ? '思考中' : '发送'}}</button>
+  </view>
+</view>

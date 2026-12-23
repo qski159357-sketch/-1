@@ -1,0 +1,196 @@
+<view class="canteen-page">
+  <!-- 顶部商家档口信息卡（含校园餐口实景图） -->
+  <view class="shop-header">
+    <view class="shop-top-flex">
+      <image wx:if="{{stallImageUrl}}" src="{{stallImageUrl}}" mode="aspectFill" class="shop-window-thumb" />
+      <view class="shop-top-info">
+        <view class="shop-title">🏪 {{stallName || (canteen && canteen.name) || '食堂档口'}}</view>
+        <view class="shop-meta">
+          <text wx:if="{{stallName && canteen}}">{{canteen.name}} · </text>
+          <text>⭐ {{canteen ? canteen.rating : '4.9'}}分</text>
+        </view>
+        <view class="shop-meta">⏱️ 约 {{canteen ? canteen.avg_delivery_min : 20}} 分钟送达 · 配送费 ¥{{canteen ? canteen.delivery_fee : 2}}</view>
+      </view>
+    </view>
+
+    <view class="mode-switch">
+      <view class="mode-pill {{deliveryType === 'DELIVERY' ? 'active' : ''}}" bindtap="setDeliveryType" data-type="DELIVERY">🛵 校园送餐</view>
+      <view class="mode-pill {{deliveryType === 'PICKUP' ? 'active' : ''}}" bindtap="setDeliveryType" data-type="PICKUP">🛍️ 预约自提（免配送费）</view>
+    </view>
+  </view>
+
+  <!-- 档口顶部功能切换：点餐 / 点评 -->
+  <view class="stall-tabs">
+    <view class="stall-tab {{pageTab === 'menu' ? 'active' : ''}}" bindtap="switchPageTab" data-tab="menu">🍜 档口点餐</view>
+    <view class="stall-tab {{pageTab === 'reviews' ? 'active' : ''}}" bindtap="switchPageTab" data-tab="reviews">⭐ 档口点评（{{reviews.length}}）</view>
+  </view>
+
+  <!-- 左侧分类 + 右侧商家菜品列表 -->
+  <view class="menu-body" wx:if="{{pageTab === 'menu'}}">
+    <scroll-view scroll-y class="left-sidebar">
+      <view
+        wx:for="{{sideTabs}}"
+        wx:key="*this"
+        class="stall-item {{activeTab === item ? 'active' : ''}}"
+        bindtap="selectSideTab"
+        data-tab="{{item}}"
+      >
+        <text>{{item}}</text>
+      </view>
+    </scroll-view>
+
+    <scroll-view scroll-y class="right-dishes">
+      <view class="right-heading">{{activeTab}}（{{visibleDishes.length}}）</view>
+      <view wx:if="{{!visibleDishes.length}}" class="empty-dish">该分类暂无在售菜品</view>
+
+      <view wx:for="{{visibleDishes}}" wx:key="id" class="dish-row">
+        <image
+          src="{{item.fullImageUrl}}"
+          mode="aspectFill"
+          class="dish-img"
+          bindtap="openDishDetail"
+          data-dish="{{item}}"
+        />
+        <view class="dish-body">
+          <view class="dish-name" bindtap="openDishDetail" data-dish="{{item}}">{{item.name}}</view>
+          <view class="dish-stall">🏪 {{item.shopName}} · {{item.category}}</view>
+          <view class="dish-desc">{{item.description || '新鲜现做，本校食堂品质保障'}}</view>
+          <view class="dish-sales">月销 {{item.monthly_sales || 100}} · 库存 {{item.stock || 99}}</view>
+
+          <view class="dish-bottom">
+            <text class="dish-price">¥{{item.priceStr}}</text>
+            <view class="stepper">
+              <view wx:if="{{item.qty > 0}}" class="step-btn minus" catchtap="decCart" data-id="{{item.id}}">-</view>
+              <text wx:if="{{item.qty > 0}}" class="step-qty">{{item.qty}}</text>
+              <view class="step-btn plus" catchtap="incCart" data-id="{{item.id}}">+</view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 档口点评区域 -->
+  <scroll-view scroll-y class="reviews-body" wx:else>
+    <!-- 发表点评表单 -->
+    <view class="rev-card">
+      <view class="rev-title">✍️ 给「{{stallName || (canteen && canteen.name) || '本档口'}}」写点评</view>
+
+      <view class="star-row">
+        <text class="star-label">综合星级</text>
+        <view class="stars-box">
+          <text
+            wx:for="{{stars}}"
+            wx:key="*this"
+            class="star-icon {{item <= rating ? 'on' : ''}}"
+            bindtap="setStar"
+            data-field="rating"
+            data-score="{{item}}"
+          >{{item <= rating ? '★' : '☆'}}</text>
+          <text class="star-text">{{rating}}星 {{starLabels[rating]}}</text>
+        </view>
+      </view>
+
+      <view class="star-row">
+        <text class="star-label">口味评分</text>
+        <view class="stars-box">
+          <text
+            wx:for="{{stars}}"
+            wx:key="*this"
+            class="star-icon {{item <= tasteScore ? 'on' : ''}}"
+            bindtap="setStar"
+            data-field="tasteScore"
+            data-score="{{item}}"
+          >{{item <= tasteScore ? '★' : '☆'}}</text>
+          <text class="star-text">{{tasteScore}}星</text>
+        </view>
+      </view>
+
+      <view class="star-row">
+        <text class="star-label">配送评分</text>
+        <view class="stars-box">
+          <text
+            wx:for="{{stars}}"
+            wx:key="*this"
+            class="star-icon {{item <= deliveryScore ? 'on' : ''}}"
+            bindtap="setStar"
+            data-field="deliveryScore"
+            data-score="{{item}}"
+          >{{item <= deliveryScore ? '★' : '☆'}}</text>
+          <text class="star-text">{{deliveryScore}}星</text>
+        </view>
+      </view>
+
+      <textarea
+        class="rev-textarea"
+        placeholder="说说这道菜的味道、份量、出餐速度吧（文明发言，违规词汇将被拦截）..."
+        value="{{reviewContent}}"
+        bindinput="onReviewInput"
+        maxlength="300"
+      />
+      <button class="rev-submit-btn" bindtap="submitReview">发布档口点评</button>
+    </view>
+
+    <!-- 点评列表 -->
+    <view class="rev-list-title">💬 全部点评（{{reviews.length}}）</view>
+    <view wx:if="{{!reviews.length}}" class="empty-dish">暂无点评，快来抢占沙发吧～</view>
+
+    <view wx:for="{{reviews}}" wx:key="id" class="rev-card">
+      <view class="rev-item-head">
+        <view>
+          <text class="rev-user">{{item.user_nickname || '同学'}}</text>
+          <text class="rev-stars"> {{item.starsText}} {{item.rating}}星</text>
+        </view>
+        <view wx:if="{{item.isMine}}" class="rev-ops">
+          <text class="rev-op edit" bindtap="startEditReview" data-review="{{item}}">编辑</text>
+          <text class="rev-op del" bindtap="deleteMyReview" data-id="{{item.id}}">删除</text>
+        </view>
+      </view>
+      <view class="rev-sub">口味 {{item.taste_score || item.rating}}★ · 配送 {{item.delivery_score || item.rating}}★</view>
+
+      <!-- 编辑态 -->
+      <view wx:if="{{editingReviewId === item.id}}" class="rev-edit-box">
+        <view class="star-row">
+          <text class="star-label">修改星级</text>
+          <view class="stars-box">
+            <text
+              wx:for="{{stars}}"
+              wx:for-item="st"
+              wx:key="*this"
+              class="star-icon {{st <= editRating ? 'on' : ''}}"
+              bindtap="setStar"
+              data-field="editRating"
+              data-score="{{st}}"
+            >{{st <= editRating ? '★' : '☆'}}</text>
+          </view>
+        </view>
+        <textarea class="rev-textarea" value="{{editReviewContent}}" bindinput="onEditReviewInput" maxlength="300" />
+        <view class="rev-edit-actions">
+          <button size="mini" class="btn-mini-cancel" bindtap="cancelEditReview">取消</button>
+          <button size="mini" class="btn-mini-save" bindtap="saveEditReview">保存修改</button>
+        </view>
+      </view>
+      <view wx:else class="rev-content">{{item.content}}</view>
+
+      <view wx:if="{{item.merchant_reply}}" class="rev-reply">🏪 商家回复：{{item.merchant_reply}}</view>
+
+      <!-- 商家/管理员回复 -->
+      <view wx:if="{{user.role === 'MERCHANT' || user.role === 'ADMIN'}}" class="rev-reply-row">
+        <input class="rev-reply-input" placeholder="输入商家回复..." value="{{replyMap[item.id] || ''}}" bindinput="onReplyInput" data-id="{{item.id}}" />
+        <button size="mini" class="btn-mini-save" bindtap="submitReply" data-id="{{item.id}}">回复</button>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- 底部悬浮购物车 -->
+  <view wx:if="{{pageTab === 'menu' && cartCount > 0}}" class="cart-bar">
+    <view class="cart-left">
+      <text class="cart-total">🛒 ¥{{cartTotal}}</text>
+      <text class="cart-sub">共 {{cartCount}} 份 · {{deliveryType === 'PICKUP' ? '自提免配送费' : '含配送费 ¥' + deliveryFee}}</text>
+    </view>
+    <view class="cart-right">
+      <text class="cart-clear" bindtap="clearCart">清空</text>
+      <button size="mini" class="btn-checkout" bindtap="submitOrder">去结算下单</button>
+    </view>
+  </view>
+</view>

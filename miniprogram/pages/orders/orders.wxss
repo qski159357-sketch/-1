@@ -1,0 +1,4 @@
+.tag-active {
+  background: #0f172a !important;
+  color: #ffffff !important;
+}

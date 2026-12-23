@@ -1,0 +1,94 @@
+<view class="dish-page" wx:if="{{dish}}">
+  <!-- 顶部菜品大图（点击可全屏预览） -->
+  <view class="hero-img-wrap" bindtap="previewHeroImage">
+    <image src="{{dish.fullImageUrl}}" mode="aspectFill" class="hero-img" />
+    <text wx:if="{{dish.discountLabel}}" class="hero-discount">{{dish.discountLabel}} 限时特惠</text>
+    <text class="hero-tip">点击查看大图</text>
+  </view>
+
+  <!-- 价格与名称卡片 -->
+  <view class="detail-card">
+    <view class="price-row">
+      <view class="price-left">
+        <text class="currency">¥</text>
+        <text class="price-big">{{dish.displayPrice}}</text>
+        <text wx:if="{{dish.isFlash}}" class="price-orig">¥{{dish.origPriceStr}}</text>
+      </view>
+      <text class="sales-pill">月销 {{dish.salesCount || dish.monthly_sales || 100}} · 库存 {{dish.stock || 99}}</text>
+    </view>
+
+    <view class="dish-title">{{dish.name}}</view>
+    <view class="dish-desc">{{dish.description || '本校食堂新鲜现做，精选优质食材，支持极速送达宿舍楼下或到店预约自提。'}}</view>
+  </view>
+
+  <!-- 商家店铺与食堂信息卡片 -->
+  <view class="detail-card">
+    <view class="shop-row">
+      <view class="shop-badge" style="background: {{dish.shopColor || '#e4532c'}};">{{dish.shopBadge || '档口'}}</view>
+      <view class="shop-info">
+        <view class="shop-title">🏪 {{dish.shopName}}</view>
+        <view class="shop-canteen">{{dish.shopSub}} · ⭐ {{canteen ? canteen.rating : '4.9'}}分</view>
+      </view>
+      <text class="shop-eta">⏱️ 约 {{canteen ? canteen.avg_delivery_min : 20}} 分钟送达</text>
+    </view>
+  </view>
+
+  <!-- 配送方式与份数选择 -->
+  <view class="detail-card">
+    <view class="card-heading">取餐方式与份数</view>
+    <view class="mode-row">
+      <view class="mode-btn {{deliveryType === 'DELIVERY' ? 'active' : ''}}" bindtap="setDeliveryType" data-type="DELIVERY">
+        🛵 校园送餐（配送费 ¥{{canteen ? canteen.delivery_fee : 2}}）
+      </view>
+      <view class="mode-btn {{deliveryType === 'PICKUP' ? 'active' : ''}}" bindtap="setDeliveryType" data-type="PICKUP">
+        🛍️ 预约自提（免配送费）
+      </view>
+    </view>
+
+    <view class="qty-row">
+      <text class="qty-label">购买份数</text>
+      <view class="qty-ctrl">
+        <view class="qty-btn" bindtap="changeQty" data-delta="-1">-</view>
+        <text class="qty-num">{{quantity}}</text>
+        <view class="qty-btn plus" bindtap="changeQty" data-delta="1">+</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 食堂评价预览 -->
+  <view class="detail-card">
+    <view class="row-between" style="margin-bottom: 16rpx;">
+      <text class="card-heading" style="margin-bottom:0;">💬 校友真实评价</text>
+      <text class="link-more" bindtap="goReviews">查看全部点评 ›</text>
+    </view>
+    <view wx:if="{{!reviews.length}}" class="muted">暂无评价，下单后快来抢沙发吧！</view>
+    <view wx:for="{{reviews}}" wx:key="id" class="rev-item">
+      <view class="row-between">
+        <text class="rev-user">{{item.student_name || '本校同学'}}</text>
+        <text class="rev-score">⭐ {{item.rating}}分</text>
+      </view>
+      <view class="rev-content">{{item.content}}</view>
+    </view>
+  </view>
+
+  <!-- 底部立即下单操作栏 -->
+  <view class="bottom-bar">
+    <view class="bar-links">
+      <view class="bar-link-item" bindtap="goReviews">
+        <text class="bar-icon">💬</text>
+        <text class="bar-txt">点评</text>
+      </view>
+      <view class="bar-link-item" bindtap="goAi">
+        <text class="bar-icon">🤖</text>
+        <text class="bar-txt">客服</text>
+      </view>
+    </view>
+    <view class="bar-right">
+      <view class="bar-total">
+        <text class="bar-total-num">¥{{totalPrice}}</text>
+        <text class="bar-total-sub">{{deliveryType === 'PICKUP' ? '自提免配送费' : '含配送费 ¥' + deliveryFee}}</text>
+      </view>
+      <button class="order-btn" bindtap="submitQuickOrder">立即下单</button>
+    </view>
+  </view>
+</view>

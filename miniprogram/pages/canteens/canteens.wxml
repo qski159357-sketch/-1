@@ -1,0 +1,79 @@
+<view class="canteens-page">
+  <!-- 顶部学校横幅与搜索 -->
+  <view class="top-bar">
+    <view class="school-title">🏫 {{user.university_name || '本校'}} · 食堂商家档口</view>
+    <view class="search-box">
+      <text class="search-icon">🔍</text>
+      <input class="search-input" placeholder="搜索商家店铺名、档口或招牌菜" value="{{searchKeyword}}" bindinput="onSearchInput" />
+      <text wx:if="{{searchKeyword}}" class="search-clear" bindtap="clearSearch">✕</text>
+    </view>
+  </view>
+
+  <!-- 按食堂快捷筛选档口 -->
+  <scroll-view wx:if="{{canteens.length > 1}}" scroll-x class="canteen-tabs" enhanced="true" show-scrollbar="false">
+    <view class="canteen-tabs-row">
+      <view class="ct-chip {{selectedCanteenId === 0 ? 'active' : ''}}" bindtap="pickCanteen" data-id="0">全部</view>
+      <view
+        wx:for="{{canteens}}"
+        wx:key="id"
+        class="ct-chip {{selectedCanteenId === item.id ? 'active' : ''}}"
+        bindtap="pickCanteen"
+        data-id="{{item.id}}"
+      >{{item.name}}</view>
+    </view>
+  </scroll-view>
+
+  <!-- 排序栏 -->
+  <view class="sort-bar">
+    <text class="sort-item {{sortBy === 'default' ? 'active' : ''}}" bindtap="setSort" data-sort="default">综合排序</text>
+    <text class="sort-item {{sortBy === 'sales' ? 'active' : ''}}" bindtap="setSort" data-sort="sales">销量最高</text>
+    <text class="sort-item {{sortBy === 'speed' ? 'active' : ''}}" bindtap="setSort" data-sort="speed">配送最快</text>
+    <text class="sort-item {{sortBy === 'fee' ? 'active' : ''}}" bindtap="setSort" data-sort="fee">低配送费</text>
+  </view>
+
+  <!-- 商家档口列表（仿参考图：左正方形招牌 + 右店名/营业中/暖色公告/招牌菜） -->
+  <view class="canteen-list">
+    <view wx:if="{{!filteredStalls.length}}" class="empty-box">暂无匹配的商家档口</view>
+
+    <view
+      wx:for="{{filteredStalls}}"
+      wx:key="key"
+      class="canteen-card"
+      bindtap="enterStall"
+      data-stall="{{item}}"
+    >
+      <view class="canteen-top">
+        <!-- 左侧 1:1 正方形商家专属招牌 -->
+        <image src="{{item.coverImg}}" mode="aspectFill" class="signboard-avatar" />
+
+        <!-- 右侧商家信息 -->
+        <view class="canteen-main">
+          <view class="canteen-name-row">
+            <text class="canteen-name">{{item.stallName}}</text>
+            <text class="open-badge">营业中</text>
+          </view>
+
+          <view class="canteen-stats-row">
+            <text class="sales-orange">销量 {{item.totalSales}}</text>
+            <text class="eta-txt">≤{{item.avg_delivery_min}}分钟</text>
+          </view>
+
+          <view class="canteen-loc">{{item.canteenName}} · 配送费 ¥{{item.delivery_fee}}</view>
+
+          <view class="stall-notice-box">
+            现点现做品质保障，用餐高峰期骑手送餐较忙请各位同学耐心等待~
+          </view>
+
+          <!-- 该商家档口招牌菜预览 -->
+          <view wx:if="{{item.previewDishes.length}}" class="preview-row">
+            <view wx:for="{{item.previewDishes}}" wx:for-item="d" wx:key="id" class="preview-item">
+              <image src="{{d.fullImageUrl}}" mode="aspectFill" class="preview-img" />
+              <text class="preview-name">{{d.name}}</text>
+              <text class="preview-price">¥{{d.priceStr}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,339 @@
+<view class="home-page">
+  <!-- ==================== 顶部简洁服务栏（个人信息与切换账号已移至底部「个人中心」） ==================== -->
+  <view class="top-header" style="padding: 12rpx 24rpx 16rpx;">
+    <view class="service-tags" style="margin-top: 0; justify-content: space-around;">
+      <text class="svc-item">🛵 校园送餐</text>
+      <text class="svc-item">🍽️ 品质食堂</text>
+      <text class="svc-item">🛍️ 预约自提</text>
+    </view>
+
+    <!-- 管理员快捷切换预览视角 -->
+    <view wx:if="{{user.role==='ADMIN'}}" class="admin-switch">
+      <view class="sw-btn {{viewRole==='STUDENT'?'active':''}}" bindtap="switchViewRole" data-role="STUDENT">🎓 学生点餐</view>
+      <view class="sw-btn {{viewRole==='RIDER'?'active':''}}" bindtap="switchViewRole" data-role="RIDER">🛵 配送员抢单</view>
+      <view class="sw-btn {{viewRole==='MERCHANT'?'active':''}}" bindtap="switchViewRole" data-role="MERCHANT">🏪 商家上架</view>
+    </view>
+  </view>
+
+  <!-- ==================== 1. 配送员专属：接单配送大厅 ==================== -->
+  <view wx:if="{{viewRole === 'RIDER'}}" class="page-pad" style="padding-bottom: 120rpx;">
+    <view class="stat-row">
+      <view class="stat-card"><text class="stat-num" style="color:#e4532c;">{{riderPool.length}}</text><text class="muted">待抢单</text></view>
+      <view class="stat-card"><text class="stat-num" style="color:#2563eb;">{{riderDelivering.length}}</text><text class="muted">配送中</text></view>
+      <view class="stat-card"><text class="stat-num" style="color:#07c160;">{{riderDoneCount}}</text><text class="muted">已完成</text></view>
+    </view>
+
+    <view class="row-between" style="margin-bottom:16rpx;">
+      <text class="section-title">🛵 待抢单 / 待取餐订单</text>
+      <text class="refresh-link" bindtap="refreshAll">刷新任务 ↻</text>
+    </view>
+
+    <view wx:if="{{!riderPool.length}}" class="card empty-box">暂无待抢单外卖，点击右上角刷新</view>
+    <view wx:for="{{riderPool}}" wx:key="id" class="card">
+      <view class="row-between">
+        <text style="font-weight:800;font-size:30rpx;">{{item.canteen_name}}</text>
+        <text class="tag">{{statusMap[item.status] || item.status}}</text>
+      </view>
+      <view style="margin:10rpx 0;font-weight:700;font-size:28rpx;color:#0f172a;">📍 送往：{{item.delivery_address}}</view>
+      <view wx:if="{{item.estimated_delivery_str}}" style="margin:6rpx 0;"><text class="tag tag-blue">⏱️ 预计 {{item.estimated_delivery_str}} 送达</text></view>
+      <view class="muted">顾客：{{item.student_name}}（{{item.student_phone}}）</view>
+      <view class="muted" style="margin-top:4rpx;">单号：{{item.order_no}} · 配送费 ¥{{item.delivery_fee}} · 备注：{{item.remark || '无'}}</view>
+      <view wx:if="{{item.items && item.items.length}}" class="dish-mini-list">
+        <text wx:for="{{item.items}}" wx:for-item="it" wx:key="id">{{it.dish_name}}×{{it.quantity}} </text>
+      </view>
+      <button class="btn-primary" style="margin-top:18rpx;" bindtap="riderTakeOrder" data-id="{{item.id}}">🛵 立即抢单并开始配送</button>
+    </view>
+
+    <view class="section-title" style="margin:24rpx 0 16rpx;">📦 我的配送中任务 ({{riderDelivering.length}})</view>
+    <view wx:if="{{!riderDelivering.length}}" class="card empty-box">当前没有配送中的任务</view>
+    <view wx:for="{{riderDelivering}}" wx:key="id" class="card">
+      <view class="row-between">
+        <text style="font-weight:800;font-size:30rpx;">{{item.canteen_name}}</text>
+        <text class="tag tag-blue">配送中</text>
+      </view>
+      <view style="margin:10rpx 0;font-weight:700;">📍 {{item.delivery_address}}</view>
+      <view wx:if="{{item.estimated_delivery_str}}" style="margin:6rpx 0;"><text class="tag">⏱️ 要求 {{item.estimated_delivery_str}} 前送达</text></view>
+      <view class="muted">顾客：{{item.student_name}}（{{item.student_phone}}） · 备注：{{item.remark || '无'}}</view>
+      <button class="btn-green" style="margin-top:18rpx;" bindtap="riderFinishOrder" data-id="{{item.id}}">✅ 确认已送达</button>
+    </view>
+  </view>
+
+  <!-- ==================== 2. 商家专属：上架菜品与店铺管理 ==================== -->
+  <view wx:elif="{{viewRole === 'MERCHANT'}}" class="page-pad" style="padding-bottom: 120rpx;">
+    <view class="card">
+      <view class="row-between" style="margin-bottom:20rpx;">
+        <text class="title">➕ 上架新菜品</text>
+        <text class="tag tag-green">实时同步本校菜单</text>
+      </view>
+
+      <picker mode="selector" range="{{canteens}}" range-key="name" value="{{merchantCanteenIdx}}" bindchange="onMerchantCanteenChange">
+        <view class="input-box row-between">
+          <text>所属食堂：{{canteens[merchantCanteenIdx].name || '加载中...'}}</text>
+          <text class="muted">选择 ›</text>
+        </view>
+      </picker>
+
+      <input class="input-box" placeholder="商家店名 / 档口名称（如 1F-六味楼啵啵鱼）" value="{{dishForm.stallName}}" bindinput="onDishInput" data-field="stallName" />
+      <input class="input-box" placeholder="菜品名称（必填，如 招牌锅锅鸡+米饭1份）" value="{{dishForm.name}}" bindinput="onDishInput" data-field="name" />
+
+      <picker mode="selector" range="{{categories}}" value="{{categoryIdx}}" bindchange="onCategoryChange">
+        <view class="input-box row-between">
+          <text>菜品分类：{{categories[categoryIdx]}}</text>
+          <text class="muted">选择 ›</text>
+        </view>
+      </picker>
+
+      <view style="display:flex;gap:16rpx;">
+        <input class="input-box" style="flex:1;" type="digit" placeholder="价格（元）" value="{{dishForm.price}}" bindinput="onDishInput" data-field="price" />
+        <input class="input-box" style="flex:1;" type="number" placeholder="库存份数" value="{{dishForm.stock}}" bindinput="onDishInput" data-field="stock" />
+      </view>
+
+      <view class="upload-box" bindtap="chooseDishImage">
+        <image wx:if="{{dishForm.previewUrl}}" src="{{dishForm.previewUrl}}" mode="aspectFill" class="upload-preview" />
+        <view wx:else class="upload-placeholder">
+          <text style="font-size:40rpx;">📷</text>
+          <text class="muted" style="margin-top:6rpx;">点击选择并上传菜品图片（可选）</text>
+        </view>
+      </view>
+
+      <input class="input-box" placeholder="菜品特色简介（如 现炒锅气足，附赠例汤）" value="{{dishForm.description}}" bindinput="onDishInput" data-field="description" />
+      <button class="btn-primary" bindtap="submitNewDish">确认上架菜品</button>
+    </view>
+
+    <view class="row-between" style="margin:24rpx 0 16rpx;">
+      <text class="section-title">🍲 本店在售菜品 ({{dishes.length}})</text>
+      <text class="refresh-link" bindtap="refreshAll">刷新 ↻</text>
+    </view>
+
+    <view wx:for="{{dishes}}" wx:key="id" class="card">
+      <view class="row-between">
+        <image wx:if="{{item.fullImageUrl}}" src="{{item.fullImageUrl}}" mode="aspectFill" class="dish-thumb" bindtap="openDishDetail" data-dish="{{item}}" />
+        <view style="flex:1;padding-right:16rpx;" bindtap="openDishDetail" data-dish="{{item}}">
+          <view style="font-weight:800;font-size:30rpx;">{{item.name}} <text class="tag" style="margin-left:8rpx;">{{item.category}}</text></view>
+          <view class="muted" style="margin-top:6rpx;">🏪 {{item.shopName}} · {{item.canteen_name}}</view>
+          <view class="muted" style="margin-top:4rpx;">月销 {{item.monthly_sales}} · 库存 {{item.stock}}</view>
+        </view>
+        <view style="text-align:right;">
+          <view style="color:#e4532c;font-weight:800;font-size:32rpx;">¥{{item.price}}</view>
+          <button size="mini" class="btn-danger" style="margin-top:10rpx;" bindtap="removeDish" data-id="{{item.id}}" data-name="{{item.name}}">下架</button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ==================== 3. 学生专属：校园外卖商城首页 ==================== -->
+  <view wx:else class="student-body">
+    <!-- 1. 搜索栏 -->
+    <view class="search-section">
+      <view class="search-box">
+        <text class="search-icon">🔍</text>
+        <input class="search-input" placeholder="搜索美食名称、店铺名称、食堂档口" value="{{searchKeyword}}" bindinput="onSearchInput" confirm-type="search" />
+        <text wx:if="{{searchKeyword}}" class="search-clear" bindtap="clearSearch">✕</text>
+      </view>
+    </view>
+
+    <!-- 2. 顶部轮播图介绍（5秒自动滚动，也可左右滑动或点击圆点/箭头手动切换，点击跳转对应页面） -->
+    <view class="banner-section">
+      <view class="banner-wrap">
+        <swiper
+          class="banner-swiper"
+          autoplay="true"
+          circular="true"
+          interval="5000"
+          duration="400"
+          current="{{bannerCurrent}}"
+          bindchange="onBannerChange"
+        >
+          <swiper-item wx:for="{{banners}}" wx:key="id">
+            <!-- 温馨提示风格卡片 -->
+            <view wx:if="{{item.type === 'notice'}}" class="banner-notice-card" bindtap="onTapBanner" data-item="{{item}}">
+              <view class="notice-paper">
+                <view class="notice-paper-top">
+                  <text class="notice-smiley">😊</text>
+                  <text class="notice-paper-title">{{item.title}}</text>
+                  <view class="notice-corner-ribbon"></view>
+                </view>
+                <text class="notice-paper-desc">{{item.desc}}</text>
+              </view>
+            </view>
+
+            <!-- 美食宣传轮播卡片 -->
+            <view wx:else class="banner-promo-card" style="background: {{item.bg}};" bindtap="onTapBanner" data-item="{{item}}">
+              <view class="banner-promo-left">
+                <text class="banner-promo-tag">{{item.tag}}</text>
+                <text class="banner-promo-title">{{item.title}}</text>
+                <text class="banner-promo-desc">{{item.desc}}</text>
+              </view>
+              <image wx:if="{{item.image}}" src="{{item.image}}" mode="aspectFill" class="banner-promo-img" />
+            </view>
+          </swiper-item>
+        </swiper>
+
+        <!-- 手动切换左右箭头 -->
+        <view class="banner-arrow left" catchtap="prevBanner">‹</view>
+        <view class="banner-arrow right" catchtap="nextBanner">›</view>
+      </view>
+
+      <!-- 可点击手动切换的指示条 -->
+      <view class="banner-dots">
+        <view
+          wx:for="{{banners}}"
+          wx:key="id"
+          class="banner-dot {{bannerCurrent === index ? 'active' : ''}}"
+          bindtap="selectBanner"
+          data-index="{{index}}"
+        ></view>
+      </view>
+    </view>
+
+    <!-- 3. 校园公告栏 -->
+    <view class="notice-bar">
+      <text class="notice-badge">公告</text>
+      <swiper class="notice-swiper" vertical="true" autoplay="true" circular="true" interval="3000">
+        <swiper-item wx:for="{{announcements}}" wx:key="title">
+          <view class="notice-text" bindtap="onTapNotice" data-item="{{item}}">{{item.title}}</view>
+        </swiper-item>
+      </swiper>
+      <text class="notice-arrow">›</text>
+    </view>
+
+    <!-- 4. 五宫格金刚区 -->
+    <view class="quick-nav-card">
+      <view wx:for="{{quickNavs}}" wx:key="key" class="quick-nav-item" bindtap="onQuickNavTap" data-key="{{item.key}}">
+        <view class="quick-icon-circle" style="background: {{item.bg}};">
+          <text class="quick-icon-emoji">{{item.icon}}</text>
+        </view>
+        <text class="quick-label">{{item.label}}</text>
+      </view>
+    </view>
+
+    <!-- 5. 限时秒杀专区 -->
+    <view wx:if="{{flashSales.length}}" class="flash-card">
+      <view class="flash-header">
+        <view class="flash-title-row">
+          <text class="flash-title">限时秒杀</text>
+          <view class="countdown-box">
+            <text class="cd-num">{{countdown.h}}</text>
+            <text class="cd-sep">:</text>
+            <text class="cd-num">{{countdown.m}}</text>
+            <text class="cd-sep">:</text>
+            <text class="cd-num">{{countdown.s}}</text>
+          </view>
+        </view>
+        <text class="more-link" bindtap="switchSectionTab" data-tab="flash">更多秒杀 ›</text>
+      </view>
+
+      <scroll-view scroll-x class="flash-scroll" enhanced="true" show-scrollbar="false">
+        <view class="flash-list">
+          <view wx:for="{{flashSales}}" wx:key="id" class="flash-item" bindtap="openDishDetail" data-dish="{{item}}">
+            <view class="flash-img-wrap">
+              <image src="{{item.fullImageUrl}}" mode="aspectFill" class="flash-img" />
+              <text class="discount-badge">{{item.discountLabel}}</text>
+            </view>
+            <text class="flash-name">{{item.name}}</text>
+            <text class="flash-sales">销量 {{item.salesCount}}</text>
+            <view class="flash-price-row">
+              <view class="flash-prices">
+                <text class="flash-price">¥{{item.flashPriceStr}}</text>
+                <text class="flash-orig">¥{{item.origPriceStr}}</text>
+              </view>
+              <view class="add-circle-btn" catchtap="addCart" data-dish="{{item}}">+</view>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- 6. 校园美食 · 食堂档口视觉横幅 & 食堂筛选条 -->
+    <view class="canteen-banner" bindtap="openCanteensList">
+      <view class="cb-left">
+        <text class="cb-pill">校园美食 · 点击查看全部商家档口 ›</text>
+        <text class="cb-title">食堂档口</text>
+      </view>
+      <view class="cb-right">
+        <text class="cb-mode-pill" catchtap="onQuickNavTap" data-key="pickup">
+          {{deliveryType === 'PICKUP' ? '🛍️ 当前：预约自提' : '🛵 当前：校园送餐'}}
+        </text>
+      </view>
+    </view>
+
+    <scroll-view scroll-x class="canteen-filter-scroll" enhanced="true" show-scrollbar="false">
+      <view class="canteen-filter-row">
+        <view class="cf-chip {{selectedCanteenId === 0 ? 'active' : ''}}" bindtap="pickCanteen" data-id="0">全部食堂</view>
+        <view
+          wx:for="{{canteens}}"
+          wx:key="id"
+          class="cf-chip {{selectedCanteenId === item.id ? 'active' : ''}}"
+          bindtap="pickCanteen"
+          data-id="{{item.id}}"
+        >{{item.name}}</view>
+      </view>
+    </scroll-view>
+
+    <!-- 7. 美食推荐双列卡片网格（每张卡含商家店名） -->
+    <view class="recommend-header">
+      <view class="rec-tabs">
+        <text class="rec-tab {{activeTab === 'recommend' ? 'active' : ''}}" bindtap="switchSectionTab" data-tab="recommend">美食推荐</text>
+        <text class="rec-tab {{activeTab === 'sales' ? 'active' : ''}}" bindtap="switchSectionTab" data-tab="sales">销量排行</text>
+        <text class="rec-tab {{activeTab === 'flash' ? 'active' : ''}}" bindtap="switchSectionTab" data-tab="flash">秒杀特惠</text>
+      </view>
+      <text class="more-link" bindtap="resetFilters">更多美食 ›</text>
+    </view>
+
+    <view wx:if="{{!filteredDishes.length}}" class="card empty-box" style="margin: 0 24rpx;">
+      未找到匹配的美食或店铺，点击「更多美食」查看全部
+    </view>
+
+    <view class="food-grid">
+      <view wx:for="{{filteredDishes}}" wx:key="id" class="food-card" bindtap="openDishDetail" data-dish="{{item}}">
+        <view class="food-img-wrap">
+          <image src="{{item.fullImageUrl}}" mode="aspectFill" class="food-img" />
+          <text wx:if="{{item.discountLabel}}" class="food-discount-tag">{{item.discountLabel}}</text>
+        </view>
+
+        <view class="food-info">
+          <text class="food-name">{{item.name}}</text>
+          <view class="food-meta-row">
+            <text class="stall-tag">食堂档口</text>
+            <text class="food-sales">销量 {{item.salesCount}}</text>
+          </view>
+
+          <view class="food-price-row">
+            <view class="food-price-left">
+              <text class="food-price">¥{{item.displayPrice}}</text>
+              <text wx:if="{{item.isFlash}}" class="food-orig">¥{{item.origPriceStr}}</text>
+            </view>
+            <view class="add-circle-btn" catchtap="addCart" data-dish="{{item}}">+</view>
+          </view>
+
+          <!-- 商家店名与所属食堂 -->
+          <view class="shop-footer">
+            <view class="shop-logo" style="background: {{item.shopColor}};">{{item.shopBadge}}</view>
+            <view class="shop-texts">
+              <text class="shop-name">{{item.shopName}}</text>
+              <text class="shop-sub">{{item.shopSub}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 底部悬浮购物车结算条 -->
+    <view wx:if="{{cartCount > 0}}" class="cart-bar">
+      <view class="cart-left">
+        <text class="cart-price">🛒 ¥{{cartTotal}}</text>
+        <text class="cart-sub">共 {{cartCount}} 份 · {{deliveryType === 'PICKUP' ? '自提免配送费' : '含配送费'}}</text>
+      </view>
+      <view class="cart-actions">
+        <text class="cart-clear" bindtap="clearCart">清空</text>
+        <button size="mini" class="btn-green" bindtap="submitOrder">去结算</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 全局悬浮 AI小助手 -->
+  <view wx:if="{{cartCount === 0}}" class="float-ai" bindtap="openAiAssistant">
+    <text class="ai-icon">🤖</text>
+    <text class="ai-label">AI助手</text>
+  </view>
+</view>
