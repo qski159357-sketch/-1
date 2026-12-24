@@ -473,14 +473,23 @@ Page({
   // ===== 商家操作：选择上传图片、上架菜品 & 下架删除 =====
   async onMerchantCanteenChange(e) {
     const idx = Number(e.detail.value)
-    this.setData({ merchantCanteenIdx: idx })
     const mc = this.data.canteens[idx]
+    this.setData({
+      merchantCanteenIdx: idx,
+      'dishForm.canteenName': mc ? mc.name : ''
+    })
     if (mc) {
       const raw = await api.dishes(mc.id)
       this.setData({ dishes: (raw || []).map((d, i) => formatShopInfo(d, i)) })
     }
   },
-  onCategoryChange(e) { this.setData({ categoryIdx: Number(e.detail.value) }) },
+  onCategoryChange(e) {
+    const idx = Number(e.detail.value)
+    this.setData({
+      categoryIdx: idx,
+      'dishForm.category': this.data.categories[idx] || '主食'
+    })
+  },
   onDishInput(e) {
     const field = e.currentTarget.dataset.field
     this.setData({ [`dishForm.${field}`]: e.detail.value })
@@ -510,14 +519,18 @@ Page({
   async submitNewDish() {
     const f = this.data.dishForm
     const mc = this.data.canteens[this.data.merchantCanteenIdx]
-    if (!mc) return wx.showToast({ title: '请先选择所属食堂', icon: 'none' })
-    if (!f.name.trim()) return wx.showToast({ title: '请输入菜品名称', icon: 'none' })
+    const customCanteenName = String(f.canteenName || '').trim()
+    const customCategory = String(f.category || '').trim() || this.data.categories[this.data.categoryIdx] || '主食'
+    if (!mc && !customCanteenName) return wx.showToast({ title: '请选择或填写所属食堂', icon: 'none' })
+    if (!f.name || !f.name.trim()) return wx.showToast({ title: '请输入菜品名称', icon: 'none' })
     try {
+      const matchedCanteen = customCanteenName ? this.data.canteens.find(c => c.name === customCanteenName) : mc
       await api.createDish({
-        canteenId: mc.id,
+        canteenId: matchedCanteen ? matchedCanteen.id : (mc ? mc.id : 1),
+        canteenName: matchedCanteen ? '' : customCanteenName,
         stallName: f.stallName || '1F-特色风味店',
         name: f.name.trim(),
-        category: this.data.categories[this.data.categoryIdx],
+        category: customCategory,
         price: Number(f.price || 15),
         stock: Number(f.stock || 100),
         description: f.description || '',

@@ -103,10 +103,21 @@ Page({
       wx.switchTab({ url: '/pages/index/index' })
     } catch (e) {}
   },
+  isValidChinesePhone(phone) {
+    const s = String(phone || '').trim()
+    if (!/^1(3[0-9]|4[01456879]|5[0-35-9]|6[2567]|7[0-8]|8[0-9]|9[0-35-9])\d{8}$/.test(s)) return false
+    const tail = s.slice(3)
+    if (/^(\d)\1{7}$/.test(tail)) return false
+    if (['12345678', '87654321', '00138000', '00000001'].includes(tail)) return false
+    return true
+  },
   async doRegister() {
     const univ = this.data.universities[this.data.univIdx]
     const role = this.data.regRoles[this.data.regRoleIdx].code
     if (!univ) return wx.showToast({ title: '请先选择学校', icon: 'none' })
+    if (!this.isValidChinesePhone(this.data.phone)) {
+      return wx.showToast({ title: '请输入真实有效的11位手机号', icon: 'none' })
+    }
     try {
       await api.register({
         role,
@@ -115,7 +126,7 @@ Page({
         nickname: this.data.nickname,
         username: this.data.username,
         password: this.data.password,
-        phone: this.data.phone,
+        phone: String(this.data.phone || '').trim(),
         dormAddress: this.data.dormAddress,
         shopName: this.data.shopName,
         shopImageUrl: this.data.shopImageUrl,

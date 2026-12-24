@@ -49,7 +49,7 @@
       <input class="input-box" placeholder="真实姓名（如 张思远）" value="{{nickname}}" bindinput="onInput" data-field="nickname" />
       <input class="input-box" placeholder="登录用户名（≥3位）" value="{{username}}" bindinput="onInput" data-field="username" />
       <input class="input-box" placeholder="登录密码（≥4位）" password value="{{password}}" bindinput="onInput" data-field="password" />
-      <input class="input-box" placeholder="联系电话" value="{{phone}}" bindinput="onInput" data-field="phone" />
+      <input class="input-box" type="number" maxlength="11" placeholder="联系电话（必填，真实11位手机号）" value="{{phone}}" bindinput="onInput" data-field="phone" />
       <block wx:if="{{regRoles[regRoleIdx].code === 'MERCHANT'}}">
         <input class="input-box" placeholder="商家店名 / 档口名称（如 1F-东北风味）" value="{{shopName}}" bindinput="onInput" data-field="shopName" />
         <view class="upload-box" bindtap="chooseShopImage">

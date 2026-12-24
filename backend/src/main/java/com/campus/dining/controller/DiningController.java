@@ -209,6 +209,25 @@ public class DiningController {
         return ApiResponse.ok("登录成功", resp);
     }
 
+    private static final java.util.regex.Pattern CN_PHONE_PATTERN = java.util.regex.Pattern.compile(
+            "^1(3[0-9]|4[01456879]|5[0-35-9]|6[2567]|7[0-8]|8[0-9]|9[0-35-9])\\d{8}$"
+    );
+
+    private boolean isValidChinesePhone(String phone) {
+        if (phone == null || !CN_PHONE_PATTERN.matcher(phone).matches()) {
+            return false;
+        }
+        String tail = phone.substring(3);
+        // Reject obvious fake/dummy numbers: all-same 8 digits, ascending/descending sequences, or common test numbers
+        if (tail.matches("^(\\d)\\1{7}$")) {
+            return false;
+        }
+        if ("12345678".equals(tail) || "87654321".equals(tail) || "00138000".equals(tail) || "00000001".equals(tail)) {
+            return false;
+        }
+        return true;
+    }
+
     @PostMapping("/api/auth/register")
     public ApiResponse<Map<String, Object>> register(@RequestBody Map<String, Object> body) {
         String username = String.valueOf(body.getOrDefault("username", "")).trim();
@@ -229,6 +248,9 @@ public class DiningController {
         }
         if (username.length() < 3 || password.length() < 4 || nickname.isBlank()) {
             return ApiResponse.error(400, "请填写完整的用户名(≥3位)、密码(≥4位)与真实姓名");
+        }
+        if (!isValidChinesePhone(phone)) {
+            return ApiResponse.error(400, "请输入真实有效的11位中国大陆手机号码（不支持空号、全同号或连续测试假号）");
         }
         if (containsSensitiveWord(username, nickname, shopName, dormAddress)) {
             return ApiResponse.error(400, SENSITIVE_MSG);
@@ -359,6 +381,9 @@ public class DiningController {
 
         if (nickname.isBlank()) {
             return ApiResponse.error(400, "姓名不能为空");
+        }
+        if (!phone.isBlank() && !isValidChinesePhone(phone)) {
+            return ApiResponse.error(400, "请输入真实有效的11位中国大陆手机号码");
         }
         if (containsSensitiveWord(nickname, dormAddress, shopName)) {
             return ApiResponse.error(400, SENSITIVE_MSG);
@@ -1050,29 +1075,82 @@ public class DiningController {
     public ApiResponse<Map<String, Object>> createDish(
             @RequestHeader(value = "Authorization", required = false) String authHeader,
             @RequestBody Map<String, Object> body) {
-        Long canteenId = Long.valueOf(String.valueOf(body.getOrDefault("canteenId", 1)));
-        String stallName = String.valueOf(body.getOrDefault("stallName", "1F-特色档口"));
-        String name = String.valueOf(body.get("name"));
-        String category = String.valueOf(body.getOrDefault("category", "主食"));
+        Map<String, Object> user = resolveUser(authHeader);
+        String customCanteenName = body.get("canteenName") != null ? String.valueOf(body.get("canteenName")).trim() : "";
+        Long canteenId = body.get("canteenId") != null && !String.valueOf(body.get("canteenId")).isBlank()
+                ? Long.valueOf(String.valueOf(body.get("canteenId"))) : 1L;
+        String stallName = String.valueOf(body.getOrDefault("stallName", "1F-特色档口")).trim();
+        String name = body.get("name") != null ? String.valueOf(body.get("name")).trim() : "";
+        String category = body.get("category") != null ? String.valueOf(body.get("category")).trim() : "";
+        if (name.isBlank()) {
+            return ApiResponse.error(400, "请填写菜品名称");
+        }
+        if (category.isBlank()) {
+            category = "主食";
+        }
+        if (category.length() > 20) {
+            return ApiResponse.error(400, "菜品分类长度不能超过 20 个字符");
+        }
         BigDecimal price = new BigDecimal(String.valueOf(body.getOrDefault("price", "12.00")));
         int stock = Integer.parseInt(String.valueOf(body.getOrDefault("stock", 100)));
-        String description = String.valueOf(body.getOrDefault("description", ""));
-        if (containsSensitiveWord(name, stallName, description)) {
+        String description = String.valueOf(body.getOrDefault("description", "")).trim();
+        if (containsSensitiveWord(name, stallName, description, category, customCanteenName)) {
             return ApiResponse.error(400, SENSITIVE_MSG);
         }
+
+        // If merchant/admin entered a custom canteenName, reuse existing or auto-create under their university
+        if (!customCanteenName.isBlank()) {
+            Long univId = 1L;
+            if (body.get("universityId") != null && !String.valueOf(body.get("universityId")).isBlank()) {
+                univId = Long.valueOf(String.valueOf(body.get("universityId")));
+            } else if (user != null && user.get("university_id") != null) {
+                univId = ((Number) user.get("university_id")).longValue();
+            }
+            List<Long> matched = jdbc.queryForList(
+                    "SELECT id FROM canteen WHERE university_id = ? AND name = ? LIMIT 1",
+                    Long.class, univId, customCanteenName
+            );
+            if (!matched.isEmpty()) {
+                canteenId = matched.get(0);
+            } else {
+                final Long fUnivId = univId;
+                final String fCanteenName = customCanteenName;
+                KeyHolder ckh = new GeneratedKeyHolder();
+                jdbc.update(con -> {
+                    PreparedStatement ps = con.prepareStatement(
+                            "INSERT INTO canteen(university_id, name, location, open_hours, delivery_fee, avg_delivery_min, rating, status) VALUES (?,?,?,?,?,?,?,?)",
+                            Statement.RETURN_GENERATED_KEYS
+                    );
+                    ps.setLong(1, fUnivId);
+                    ps.setString(2, fCanteenName);
+                    ps.setString(3, "校内自定义食堂");
+                    ps.setString(4, "07:00-21:30");
+                    ps.setBigDecimal(5, new BigDecimal("2.00"));
+                    ps.setInt(6, 20);
+                    ps.setBigDecimal(7, new BigDecimal("4.8"));
+                    ps.setInt(8, 1);
+                    return ps;
+                }, ckh);
+                if (ckh.getKey() != null) {
+                    canteenId = ckh.getKey().longValue();
+                }
+            }
+        }
+
+        final Long fCanteenId = canteenId;
+        final String fCategory = category;
         String imageUrl = body.get("imageUrl") != null && !String.valueOf(body.get("imageUrl")).isBlank()
                 ? String.valueOf(body.get("imageUrl")) : null;
         String stallImageUrl = body.get("stallImageUrl") != null && !String.valueOf(body.get("stallImageUrl")).isBlank()
                 ? String.valueOf(body.get("stallImageUrl")) : null;
 
         if (stallImageUrl == null) {
-            Map<String, Object> user = resolveUser(authHeader);
             if (user != null && user.get("shop_image_url") != null && !String.valueOf(user.get("shop_image_url")).isBlank()) {
                 stallImageUrl = String.valueOf(user.get("shop_image_url"));
             } else {
                 List<String> existing = jdbc.queryForList(
                         "SELECT stall_image_url FROM dish WHERE canteen_id = ? AND stall_name = ? AND stall_image_url IS NOT NULL LIMIT 1",
-                        String.class, canteenId, stallName
+                        String.class, fCanteenId, stallName
                 );
                 stallImageUrl = existing.isEmpty() ? "/prod-api/uploads/window_01.jpg" : existing.get(0);
             }
@@ -1085,10 +1163,10 @@ public class DiningController {
                     "INSERT INTO dish(canteen_id, stall_name, name, category, price, stock, description, image_url, stall_image_url) VALUES (?,?,?,?,?,?,?,?,?)",
                     Statement.RETURN_GENERATED_KEYS
             );
-            ps.setLong(1, canteenId);
+            ps.setLong(1, fCanteenId);
             ps.setString(2, stallName);
             ps.setString(3, name);
-            ps.setString(4, category);
+            ps.setString(4, fCategory);
             ps.setBigDecimal(5, price);
             ps.setInt(6, stock);
             ps.setString(7, description);
@@ -1098,7 +1176,7 @@ public class DiningController {
         }, keyHolder);
 
         Long id = keyHolder.getKey() != null ? keyHolder.getKey().longValue() : 0L;
-        return ApiResponse.ok("菜品上架成功", Map.of("id", id));
+        return ApiResponse.ok("菜品上架成功", Map.of("id", id, "canteenId", fCanteenId, "category", fCategory));
     }
 
     @DeleteMapping("/api/dishes/{id}")

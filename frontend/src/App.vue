@@ -85,7 +85,11 @@
           <div><label>登录用户名（≥3位）</label><input class="input" v-model="regForm.username" placeholder="如 stu2026" /></div>
           <div><label>登录密码（≥4位）</label><input class="input" type="password" v-model="regForm.password" placeholder="设置密码" /></div>
         </div>
-        <div class="form-row"><label>联系电话</label><input class="input" v-model="regForm.phone" placeholder="138xxxxxxxx" /></div>
+        <div class="form-row">
+          <label>联系电话（必填，请输入真实11位手机号）</label>
+          <input class="input" v-model.trim="regForm.phone" maxlength="11" inputmode="numeric" placeholder="请输入真实11位中国大陆手机号" />
+          <div v-if="regForm.phone && !isValidChinesePhone(regForm.phone)" style="color:#dc2626;font-size:12px;margin-top:4px;">请输入真实有效的11位手机号码（不支持空号、全同号或连续测试假号）</div>
+        </div>
         <div v-if="regForm.role === 'MERCHANT'">
           <div class="form-row">
             <label>所属食堂（已按所选学校筛选）</label>
@@ -726,9 +730,22 @@
           </div>
           <div class="card">
             <div class="card-title">上架新菜品</div>
+            <div class="form-row">
+              <label>所属食堂（可下拉选择或直接编写新食堂）</label>
+              <input class="input" list="merchant-canteen-presets" v-model.trim="dishForm.canteenName" placeholder="选择已有食堂或手动输入食堂名称" />
+              <datalist id="merchant-canteen-presets">
+                <option v-for="c in canteens" :key="c.id" :value="c.name"></option>
+              </datalist>
+            </div>
             <div class="form-row"><label>档口名称</label><input class="input" v-model="dishForm.stallName" /></div>
             <div class="form-row"><label>菜品名称</label><input class="input" v-model="dishForm.name" /></div>
-            <div class="form-row"><label>分类</label><select class="select" v-model="dishForm.category"><option>主食</option><option>面食</option><option>轻食</option><option>饮品</option><option>小吃</option></select></div>
+            <div class="form-row">
+              <label>分类（可下拉选择或自行编写）</label>
+              <input class="input" list="dish-category-presets" v-model.trim="dishForm.category" maxlength="20" placeholder="如 主食、面食、东北铁锅、麻辣香锅" />
+              <datalist id="dish-category-presets">
+                <option value="主食"></option><option value="面食"></option><option value="轻食"></option><option value="饮品"></option><option value="小吃"></option><option value="盖浇饭"></option><option value="烧腊"></option><option value="麻辣烫"></option>
+              </datalist>
+            </div>
             <div class="form-row"><label>价格 (元)</label><input class="input" type="number" step="0.5" v-model="dishForm.price" /></div>
             <div class="form-row">
               <label>菜品图片（可选，支持本地上传）</label>
@@ -1173,10 +1190,22 @@
           </div>
           <div class="card">
             <div class="card-title">新增上架菜品</div>
-            <div class="form-row"><label>所属食堂</label><select class="select" v-model="dishForm.canteenId"><option v-for="c in canteens" :key="c.id" :value="c.id">{{ c.name }}</option></select></div>
+            <div class="form-row">
+              <label>所属食堂（可下拉选择或直接编写新食堂）</label>
+              <input class="input" list="admin-canteen-presets" v-model.trim="dishForm.canteenName" placeholder="选择已有食堂或手动输入食堂名称" />
+              <datalist id="admin-canteen-presets">
+                <option v-for="c in canteens" :key="c.id" :value="c.name"></option>
+              </datalist>
+            </div>
             <div class="form-row"><label>档口名称</label><input class="input" v-model="dishForm.stallName" /></div>
             <div class="form-row"><label>菜品名称</label><input class="input" v-model="dishForm.name" /></div>
-            <div class="form-row"><label>分类</label><select class="select" v-model="dishForm.category"><option>主食</option><option>面食</option><option>轻食</option><option>饮品</option><option>小吃</option></select></div>
+            <div class="form-row">
+              <label>分类（可下拉选择或自行编写）</label>
+              <input class="input" list="admin-category-presets" v-model.trim="dishForm.category" maxlength="20" placeholder="如 主食、面食、东北铁锅、麻辣香锅" />
+              <datalist id="admin-category-presets">
+                <option value="主食"></option><option value="面食"></option><option value="轻食"></option><option value="饮品"></option><option value="小吃"></option><option value="盖浇饭"></option><option value="烧腊"></option><option value="麻辣烫"></option>
+              </datalist>
+            </div>
             <div class="form-row"><label>价格 (元)</label><input class="input" type="number" step="0.5" v-model="dishForm.price" /></div>
             <div class="form-row">
               <label>菜品图片（可选，支持本地上传）</label>
@@ -1542,7 +1571,7 @@ function decorateWebDish(d, idx) {
 
 const orderForm = ref({ deliveryType: 'DELIVERY', deliveryAddress: '', studentName: '', studentPhone: '', remark: '' })
 const reviewForm = ref({ canteenId: 1, dishId: '', rating: 5, tasteScore: 5, deliveryScore: 5, content: '', imageUrl: '' })
-const dishForm = ref({ canteenId: 1, stallName: '1F-招牌档口', name: '', category: '主食', price: 15, description: '' })
+const dishForm = ref({ canteenId: 1, canteenName: '', stallName: '1F-招牌档口', name: '', category: '主食', price: 15, description: '' })
 const univForm = ref({ name: '', shortName: '', city: '哈尔滨', district: '南岗区', address: '' })
 const canteenForm = ref({ universityId: 1, name: '', location: '', openHours: '06:30-21:30', deliveryFee: 2, avgDeliveryMin: 20, description: '' })
 
@@ -1571,7 +1600,19 @@ async function handleLogin() {
   } catch (e) { showToast(e.message) }
 }
 
+function isValidChinesePhone(phone) {
+  const s = String(phone || '').trim()
+  if (!/^1(3[0-9]|4[01456879]|5[0-35-9]|6[2567]|7[0-8]|8[0-9]|9[0-35-9])\d{8}$/.test(s)) return false
+  const tail = s.slice(3)
+  if (/^(\d)\1{7}$/.test(tail)) return false
+  if (['12345678', '87654321', '00138000', '00000001'].includes(tail)) return false
+  return true
+}
+
 async function handleRegister() {
+  if (!isValidChinesePhone(regForm.value.phone)) {
+    return showToast('请输入真实有效的11位中国大陆手机号码（不支持空号、全同号或连续测试假号）')
+  }
   try {
     await api.register(regForm.value)
     // 注册成功后自动登录并直接跳转到所选学校页面
@@ -2375,13 +2416,32 @@ async function handleDishImageUpload(e) {
 }
 
 async function addDish() {
-  if (!dishForm.value.name) return showToast('请填写菜品名称')
+  if (!dishForm.value.name || !dishForm.value.name.trim()) return showToast('请填写菜品名称')
+  if (!dishForm.value.category || !dishForm.value.category.trim()) return showToast('请填写菜品分类')
   try {
     const payload = { ...dishForm.value }
-    if (activeRole.value === 'MERCHANT') payload.canteenId = merchantCanteenId.value
-    await api.createDish(payload)
+    payload.category = dishForm.value.category.trim()
+    const cn = (dishForm.value.canteenName || '').trim()
+    if (cn) {
+      const matched = canteens.value.find(c => c.name === cn)
+      if (matched) {
+        payload.canteenId = matched.id
+        payload.canteenName = ''
+      } else {
+        payload.canteenName = cn
+      }
+    } else if (activeRole.value === 'MERCHANT') {
+      payload.canteenId = merchantCanteenId.value
+    }
+    const created = await api.createDish(payload)
     dishForm.value.name = ''; dishForm.value.description = ''; dishForm.value.imageUrl = ''
     showToast('菜品上架成功')
+    // Refresh canteens so any newly created custom canteen appears immediately
+    const cList = await api.canteens(selectedUniversityId.value || currentUser.value?.university_id)
+    if (Array.isArray(cList) && cList.length) canteens.value = cList
+    if (created && created.canteenId && activeRole.value === 'MERCHANT') {
+      merchantCanteenId.value = Number(created.canteenId)
+    }
     allDishes.value = await api.dishes()
     await loadDishes()
   } catch (e) { showToast(e.message) }

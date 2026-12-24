@@ -68,20 +68,22 @@
 
       <picker mode="selector" range="{{canteens}}" range-key="name" value="{{merchantCanteenIdx}}" bindchange="onMerchantCanteenChange">
         <view class="input-box row-between">
-          <text>所属食堂：{{canteens[merchantCanteenIdx].name || '加载中...'}}</text>
+          <text>快捷选食堂：{{canteens[merchantCanteenIdx].name || '加载中...'}}</text>
           <text class="muted">选择 ›</text>
         </view>
       </picker>
+      <input class="input-box" placeholder="所属食堂名称（可自行编写新食堂，留空则用上方所选）" value="{{dishForm.canteenName}}" bindinput="onDishInput" data-field="canteenName" />
 
       <input class="input-box" placeholder="商家店名 / 档口名称（如 1F-六味楼啵啵鱼）" value="{{dishForm.stallName}}" bindinput="onDishInput" data-field="stallName" />
       <input class="input-box" placeholder="菜品名称（必填，如 招牌锅锅鸡+米饭1份）" value="{{dishForm.name}}" bindinput="onDishInput" data-field="name" />
 
       <picker mode="selector" range="{{categories}}" value="{{categoryIdx}}" bindchange="onCategoryChange">
         <view class="input-box row-between">
-          <text>菜品分类：{{categories[categoryIdx]}}</text>
-          <text class="muted">选择 ›</text>
+          <text>常用分类：{{categories[categoryIdx]}}</text>
+          <text class="muted">快选 ›</text>
         </view>
       </picker>
+      <input class="input-box" maxlength="20" placeholder="菜品分类（可自行编写，如 东北铁锅、麻辣香锅）" value="{{dishForm.category}}" bindinput="onDishInput" data-field="category" />
 
       <view style="display:flex;gap:16rpx;">
         <input class="input-box" style="flex:1;" type="digit" placeholder="价格（元）" value="{{dishForm.price}}" bindinput="onDishInput" data-field="price" />
