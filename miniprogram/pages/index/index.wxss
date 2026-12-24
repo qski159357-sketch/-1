@@ -706,3 +706,86 @@
   flex-shrink: 0;
   background: #f1f5f9;
 }
+
+/* ===== 校园生活服务聚合直达 ===== */
+.campus-apps-card {
+  margin: 0 24rpx 20rpx;
+  padding: 20rpx 22rpx;
+  background: #ffffff;
+  border-radius: 22rpx;
+  box-shadow: 0 6rpx 20rpx rgba(15, 23, 42, 0.05);
+}
+.campus-apps-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16rpx;
+}
+.campus-apps-title {
+  font-size: 28rpx;
+  font-weight: 800;
+  color: #0f172a;
+}
+.campus-apps-sub {
+  font-size: 22rpx;
+  color: #64748b;
+}
+.campus-apps-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16rpx;
+}
+.campus-app-item {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  padding: 16rpx;
+  background: #f8fafc;
+  border: 1rpx solid #e2e8f0;
+  border-radius: 16rpx;
+}
+.campus-app-icon {
+  width: 68rpx;
+  height: 68rpx;
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 34rpx;
+  flex-shrink: 0;
+}
+.campus-app-info {
+  flex: 1;
+  min-width: 0;
+}
+.campus-app-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+.campus-app-name {
+  font-size: 26rpx;
+  font-weight: 700;
+  color: #0f172a;
+}
+.campus-app-badge {
+  font-size: 18rpx;
+  padding: 2rpx 10rpx;
+  border-radius: 999rpx;
+  background: #dcfce7;
+  color: #15803d;
+  font-weight: 700;
+}
+.campus-app-badge.pending {
+  background: #f1f5f9;
+  color: #64748b;
+}
+.campus-app-desc {
+  display: block;
+  font-size: 21rpx;
+  color: #64748b;
+  margin-top: 4rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

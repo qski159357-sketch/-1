@@ -99,6 +99,11 @@ Page({
       { key: 'light', label: '轻食饮品', icon: '🥤', bg: '#fbbf24' },
       { key: 'pickup', label: '预约自提', icon: '🛍️', bg: '#34d399' }
     ],
+    // 校园生活第三方小程序一键跳转（填入对应 AppID 即可直达）
+    campusApps: [
+      { key: 'pangguai', name: '胖乖生活', desc: '洗衣 / 吹风 / 洗浴', icon: '🧺', bg: '#e0f2fe', appId: 'wx52cfa5fc8d32a43d' },
+      { key: 'zhuli', name: '助理生活', desc: '宿舍水电 / 校园助手', icon: '📱', bg: '#fef3c7', appId: '' }
+    ],
     // 限时秒杀倒计时
     countdown: { h: '01', m: '45', s: '30' },
     // 搜索与筛选状态
@@ -566,5 +571,25 @@ Page({
     wx.removeStorageSync('campus_token')
     wx.removeStorageSync('campus_user')
     wx.reLaunch({ url: '/pages/login/login' })
+  },
+
+  openCampusApp(e) {
+    const item = e.currentTarget.dataset.app
+    if (!item) return
+    if (!item.appId) {
+      return wx.showModal({
+        title: `暂未配置「${item.name}」`,
+        content: '在微信中打开对应小程序 → 右上角「···」→ 点击名称 →「更多资料」查看 AppID，填入 pages/index/index.js 的 campusApps 中即可一键直达。',
+        showCancel: false
+      })
+    }
+    wx.navigateToMiniProgram({
+      appId: item.appId,
+      envVersion: 'release',
+      fail(err) {
+        if (err && err.errMsg && err.errMsg.includes('cancel')) return
+        wx.showToast({ title: '跳转失败，请在手机微信中打开体验', icon: 'none' })
+      }
+    })
   }
 })
