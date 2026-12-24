@@ -1,6 +1,6 @@
 App({
   globalData: {
-    baseUrl: 'http://47.96.13.215/prod-api',
+    baseUrl: 'http://47.114.56.213/prod-api',
     user: null
   },
   onLaunch() {
