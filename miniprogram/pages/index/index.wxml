@@ -209,11 +209,11 @@
       </view>
     </view>
 
-    <!-- 4.5 校园生活服务聚合直达（支持一键跳转第三方校园小程序） -->
+    <!-- 4.5 校园生活服务（简洁三格：完美校园 + 胖乖生活 + 持续开发中） -->
     <view class="campus-apps-card">
       <view class="campus-apps-header">
         <text class="campus-apps-title">🏫 校园生活服务</text>
-        <text class="campus-apps-sub">一键直达常用校园小程序</text>
+        <text class="campus-apps-sub">常用校园小程序一键直达</text>
       </view>
       <view class="campus-apps-grid">
         <view
@@ -224,14 +224,13 @@
           data-app="{{item}}"
         >
           <view class="campus-app-icon" style="background: {{item.bg}};">{{item.icon}}</view>
-          <view class="campus-app-info">
-            <view class="campus-app-name-row">
-              <text class="campus-app-name">{{item.name}}</text>
-              <text wx:if="{{item.appId}}" class="campus-app-badge">直达</text>
-              <text wx:else class="campus-app-badge pending">待配置</text>
-            </view>
-            <text class="campus-app-desc">{{item.desc}}</text>
-          </view>
+          <text class="campus-app-name">{{item.name}}</text>
+          <text class="campus-app-desc">{{item.desc}}</text>
+        </view>
+        <view class="campus-app-item campus-app-more">
+          <view class="campus-app-icon more-icon">✨</view>
+          <text class="campus-app-name more-text">持续开发中</text>
+          <text class="campus-app-desc">敬请期待</text>
         </view>
       </view>
     </view>

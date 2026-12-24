@@ -99,10 +99,10 @@ Page({
       { key: 'light', label: '轻食饮品', icon: '🥤', bg: '#fbbf24' },
       { key: 'pickup', label: '预约自提', icon: '🛍️', bg: '#34d399' }
     ],
-    // 校园生活第三方小程序一键跳转（填入对应 AppID 即可直达）
+    // 校园生活服务（一键跳转第三方校园小程序）
     campusApps: [
-      { key: 'pangguai', name: '胖乖生活', desc: '洗衣 / 吹风 / 洗浴', icon: '🧺', bg: '#e0f2fe', appId: 'wx52cfa5fc8d32a43d' },
-      { key: 'zhuli', name: '助理生活', desc: '宿舍水电 / 校园助手', icon: '📱', bg: '#fef3c7', appId: '' }
+      { key: 'wanmei', name: '完美校园', desc: '校园卡 / 缴费', icon: '🎓', bg: '#e0f2fe', appId: 'wx52cfa5fc8d32a43d' },
+      { key: 'pangguai', name: '胖乖生活', desc: '洗衣 / 洗浴', icon: '🧺', bg: '#fef3c7', appId: '' }
     ],
     // 限时秒杀倒计时
     countdown: { h: '01', m: '45', s: '30' },
