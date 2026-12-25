@@ -19,6 +19,8 @@ const STATUS_LABELS = {
 
 Page({
   data: {
+    aiX: 300,
+    aiY: 500,
     user: {},
     roleLabel: '',
     isHandler: false,

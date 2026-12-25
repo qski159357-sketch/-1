@@ -123,9 +123,13 @@
     </view>
   </view>
 
-  <!-- AI小助手悬浮球 -->
-  <view class="float-ai" bindtap="openAiAssistant">
-    <text class="ai-icon">🤖</text>
-    <text class="ai-label">AI助手</text>
-  </view>
+  <!-- 可自由拖动 AI小助手悬浮球 -->
+  <movable-area class="ai-movable-area">
+    <movable-view class="ai-movable-view" direction="all" inertia="true" x="{{aiX}}" y="{{aiY}}" bindtap="openAiAssistant">
+      <view class="float-ai-ball">
+        <text class="ai-icon">🤖</text>
+        <text class="ai-label">AI助手</text>
+      </view>
+    </movable-view>
+  </movable-area>
 </view>

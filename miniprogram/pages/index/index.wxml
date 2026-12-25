@@ -359,9 +359,13 @@
     </view>
   </view>
 
-  <!-- 全局悬浮 AI小助手 -->
-  <view wx:if="{{cartCount === 0}}" class="float-ai" bindtap="openAiAssistant">
-    <text class="ai-icon">🤖</text>
-    <text class="ai-label">AI助手</text>
-  </view>
+  <!-- 全局可自由拖动悬浮 AI小助手 -->
+  <movable-area wx:if="{{cartCount === 0}}" class="ai-movable-area">
+    <movable-view class="ai-movable-view" direction="all" inertia="true" x="{{aiX}}" y="{{aiY}}" bindtap="openAiAssistant">
+      <view class="float-ai-ball">
+        <text class="ai-icon">🤖</text>
+        <text class="ai-label">AI助手</text>
+      </view>
+    </movable-view>
+  </movable-area>
 </view>

@@ -1422,18 +1422,40 @@
       </div>
     </div>
 
-    <!-- 全局悬浮 AI小助手按钮（点击展开悬浮对话窗） -->
+    <!-- 全局可拖拽悬浮 AI小助手按钮（支持鼠标/触屏自由拖动，点击展开对话窗） -->
     <div
-      @click="showAiDrawer = !showAiDrawer"
-      title="点击召唤 AI 小助手"
-      style="position:fixed;right:26px;bottom:28px;width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,#2563eb 0%,#7c3aed 100%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 10px 28px rgba(37,99,235,.42);z-index:180;user-select:none;"
+      @mousedown="startAiDrag"
+      @touchstart.passive="startAiDrag"
+      @click="onAiFabClick"
+      title="按住可自由拖动，点击召唤 AI 小助手"
+      :style="{
+        position: 'fixed',
+        left: aiFabPos.x + 'px',
+        top: aiFabPos.y + 'px',
+        width: '62px',
+        height: '62px',
+        borderRadius: '50%',
+        background: 'linear-gradient(135deg,#2563eb 0%,#7c3aed 100%)',
+        color: '#fff',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        cursor: aiDragging ? 'grabbing' : 'grab',
+        boxShadow: aiDragging ? '0 14px 36px rgba(37,99,235,.55)' : '0 10px 28px rgba(37,99,235,.42)',
+        transform: aiDragging ? 'scale(1.06)' : 'scale(1)',
+        transition: aiDragging ? 'none' : 'box-shadow .2s, transform .2s',
+        zIndex: 185,
+        userSelect: 'none',
+        touchAction: 'none'
+      }"
     >
       <span style="font-size:22px;line-height:1;">🤖</span>
       <span style="font-size:11px;font-weight:800;margin-top:2px;">AI助手</span>
     </div>
 
-    <!-- 悬浮 AI 小助手对话窗 -->
-    <div v-if="showAiDrawer" style="position:fixed;right:26px;bottom:102px;width:360px;max-width:92vw;height:480px;background:#fff;border-radius:18px;box-shadow:0 18px 48px rgba(15,23,42,.24);border:1px solid #e2e8f0;z-index:190;display:flex;flex-direction:column;overflow:hidden;">
+    <!-- 悬浮 AI 小助手对话窗（随悬浮球位置智能弹出在视口内） -->
+    <div v-if="showAiDrawer" :style="aiDrawerStyle">
       <div style="background:linear-gradient(135deg,#2563eb 0%,#7c3aed 100%);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;">
         <div>
           <div style="font-weight:800;font-size:15px;">🤖 智膳校园 AI 小助手</div>
@@ -1991,6 +2013,108 @@ async function handleWebComplaint(id, status) {
 }
 
 const showAiDrawer = ref(false)
+const aiDragging = ref(false)
+let aiDragMoved = false
+
+function clampAiPos(x, y) {
+  const maxX = Math.max(12, window.innerWidth - 74)
+  const maxY = Math.max(12, window.innerHeight - 74)
+  return {
+    x: Math.min(Math.max(12, x), maxX),
+    y: Math.min(Math.max(12, y), maxY)
+  }
+}
+
+function loadInitialAiPos() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('campus_ai_fab_pos') || 'null')
+    if (saved && typeof saved.x === 'number' && typeof saved.y === 'number') {
+      return clampAiPos(saved.x, saved.y)
+    }
+  } catch (e) {}
+  return clampAiPos(window.innerWidth - 88, window.innerHeight - 90)
+}
+
+const aiFabPos = ref(loadInitialAiPos())
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('resize', () => {
+    aiFabPos.value = clampAiPos(aiFabPos.value.x, aiFabPos.value.y)
+  })
+}
+
+function startAiDrag(e) {
+  const pt = e.touches ? e.touches[0] : e
+  const startX = pt.clientX
+  const startY = pt.clientY
+  const origX = aiFabPos.value.x
+  const origY = aiFabPos.value.y
+  aiDragMoved = false
+  aiDragging.value = true
+
+  const onMove = (ev) => {
+    const cur = ev.touches ? ev.touches[0] : ev
+    const dx = cur.clientX - startX
+    const dy = cur.clientY - startY
+    if (Math.abs(dx) > 5 || Math.abs(dy) > 5) aiDragMoved = true
+    if (aiDragMoved && ev.cancelable) ev.preventDefault()
+    aiFabPos.value = clampAiPos(origX + dx, origY + dy)
+  }
+  const onEnd = () => {
+    aiDragging.value = false
+    window.removeEventListener('mousemove', onMove)
+    window.removeEventListener('mouseup', onEnd)
+    window.removeEventListener('touchmove', onMove)
+    window.removeEventListener('touchend', onEnd)
+    try {
+      localStorage.setItem('campus_ai_fab_pos', JSON.stringify(aiFabPos.value))
+    } catch (err) {}
+  }
+  window.addEventListener('mousemove', onMove)
+  window.addEventListener('mouseup', onEnd)
+  window.addEventListener('touchmove', onMove, { passive: false })
+  window.addEventListener('touchend', onEnd)
+}
+
+function onAiFabClick() {
+  if (aiDragMoved) {
+    aiDragMoved = false
+    return
+  }
+  showAiDrawer.value = !showAiDrawer.value
+}
+
+const aiDrawerStyle = computed(() => {
+  const vw = typeof window !== 'undefined' ? window.innerWidth : 1280
+  const vh = typeof window !== 'undefined' ? window.innerHeight : 800
+  const dw = Math.min(360, Math.floor(vw * 0.92))
+  const dh = Math.min(480, Math.floor(vh * 0.72))
+  const fabX = aiFabPos.value.x
+  const fabY = aiFabPos.value.y
+  // Position drawer neatly near the floating bubble while staying inside viewport
+  let left = fabX + 62 - dw
+  if (left < 12) left = Math.min(fabX, vw - dw - 12)
+  left = Math.max(12, Math.min(left, vw - dw - 12))
+  let top = fabY - dh - 14
+  if (top < 12) top = Math.min(fabY + 74, vh - dh - 12)
+  top = Math.max(12, Math.min(top, vh - dh - 12))
+  return {
+    position: 'fixed',
+    left: left + 'px',
+    top: top + 'px',
+    width: dw + 'px',
+    height: dh + 'px',
+    background: '#fff',
+    borderRadius: '18px',
+    boxShadow: '0 18px 48px rgba(15,23,42,.24)',
+    border: '1px solid #e2e8f0',
+    zIndex: 190,
+    display: 'flex',
+    flexDirection: 'column',
+    overflow: 'hidden'
+  }
+})
+
 const aiMessages = ref([
   { role: 'assistant', content: '你好！我是智膳校园 AI 小助手 🤖，可以帮你推荐食堂菜品、查询订单送达时间，或解答餐柜与投诉相关问题。' }
 ])

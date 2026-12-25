@@ -104,6 +104,8 @@ Page({
       { key: 'pangguai', name: '胖乖生活', desc: '洗衣 / 洗浴', icon: '🧺', bg: '#fef3c7', appId: 'wx52cfa5fc8d32a43d' },
       { key: 'wanmei', name: '完美校园', desc: '校园卡 / 缴费', icon: '🎓', bg: '#e0f2fe', appId: 'wx081d27880a575cb3' }
     ],
+    aiX: 300,
+    aiY: 500,
     // 限时秒杀倒计时
     countdown: { h: '01', m: '45', s: '30' },
     // 搜索与筛选状态
@@ -147,7 +149,13 @@ Page({
       ...b,
       image: b.rawImg ? api.resolveImg(b.rawImg) : ''
     }))
-    this.setData({ banners })
+    let aiX = 300, aiY = 500
+    try {
+      const info = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync()
+      aiX = Math.max(12, info.windowWidth - 72)
+      aiY = Math.max(80, info.windowHeight - 135)
+    } catch (e) {}
+    this.setData({ banners, aiX, aiY })
   },
 
   async onShow() {

@@ -59,3 +59,41 @@ page {
   margin-bottom: 18rpx;
   font-size: 28rpx;
 }
+
+/* ===== 全局可自由拖动悬浮 AI 小助手（movable-area + movable-view） ===== */
+.ai-movable-area {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 999;
+}
+.ai-movable-view {
+  width: 112rpx;
+  height: 112rpx;
+  pointer-events: auto;
+}
+.float-ai-ball {
+  width: 112rpx;
+  height: 112rpx;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10rpx 28rpx rgba(37, 99, 235, 0.42);
+}
+.float-ai-ball .ai-icon {
+  font-size: 40rpx;
+  line-height: 1;
+}
+.float-ai-ball .ai-label {
+  font-size: 20rpx;
+  font-weight: 800;
+  margin-top: 4rpx;
+  color: #ffffff;
+}
