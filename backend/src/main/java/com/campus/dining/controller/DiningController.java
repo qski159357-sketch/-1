@@ -34,10 +34,12 @@ public class DiningController {
 
     @Value("${oss.endpoint:oss-cn-beijing.aliyuncs.com}")
     private String ossEndpoint;
-    @Value("${oss.bucketName:campus-dining-prod}")
+    @Value("${oss.bucketName:qsk-s}")
     private String ossBucket;
     @Value("${oss.accessKeyId:YOUR_PROD_OSS_ACCESS_KEY_ID}")
     private String ossAccessKeyId;
+    @Value("${oss.accessKeySecret:YOUR_PROD_OSS_ACCESS_KEY_SECRET}")
+    private String ossAccessKeySecret;
     @Value("${oss.localUploadDir:/opt/campus/uploads}")
     private String localUploadDir;
 
@@ -1711,29 +1713,99 @@ public class DiningController {
         return ApiResponse.ok("投诉处理结果已保存", "OK");
     }
 
-    // ==================== 7. 图片上传 (对接阿里云 OSS / 本地降级) ====================
+    // ==================== 7. 图片上传 (真实阿里云 OSS 直传 / 本地降级) ====================
+    private String uploadToAliyunOss(byte[] bytes, String objectKey, String contentType) throws Exception {
+        String cleanEndpoint = ossEndpoint.trim().replaceFirst("^https?://", "");
+        String bucket = ossBucket.trim();
+        String akId = ossAccessKeyId.trim();
+        String akSecret = ossAccessKeySecret.trim();
+
+        java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss 'GMT'", java.util.Locale.US);
+        sdf.setTimeZone(java.util.TimeZone.getTimeZone("GMT"));
+        String gmtDate = sdf.format(new java.util.Date());
+
+        String canonicalResource = "/" + bucket + "/" + objectKey;
+        String stringToSign = "PUT\n\n" + contentType + "\n" + gmtDate + "\n" + canonicalResource;
+
+        javax.crypto.Mac mac = javax.crypto.Mac.getInstance("HmacSHA1");
+        mac.init(new javax.crypto.spec.SecretKeySpec(akSecret.getBytes(java.nio.charset.StandardCharsets.UTF_8), "HmacSHA1"));
+        String signature = java.util.Base64.getEncoder().encodeToString(
+                mac.doFinal(stringToSign.getBytes(java.nio.charset.StandardCharsets.UTF_8))
+        );
+
+        String targetUrl = "https://" + bucket + "." + cleanEndpoint + "/" + objectKey;
+        java.net.HttpURLConnection conn = (java.net.HttpURLConnection) java.net.URI.create(targetUrl).toURL().openConnection();
+        conn.setRequestMethod("PUT");
+        conn.setDoOutput(true);
+        conn.setConnectTimeout(10000);
+        conn.setReadTimeout(20000);
+        conn.setRequestProperty("Date", gmtDate);
+        conn.setRequestProperty("Content-Type", contentType);
+        conn.setRequestProperty("Authorization", "OSS " + akId + ":" + signature);
+        try (java.io.OutputStream os = conn.getOutputStream()) {
+            os.write(bytes);
+        }
+        int code = conn.getResponseCode();
+        if (code >= 200 && code < 300) {
+            return targetUrl;
+        }
+        String errBody = "";
+        try (java.io.InputStream es = conn.getErrorStream()) {
+            if (es != null) errBody = new String(es.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        } catch (Exception ignored) {}
+        throw new RuntimeException("OSS HTTP " + code + " " + errBody);
+    }
+
     @PostMapping("/api/upload")
     public ApiResponse<Map<String, Object>> upload(@RequestParam("file") MultipartFile file) {
         if (file.isEmpty()) {
             return ApiResponse.error(400, "上传文件为空");
         }
         try {
+            byte[] bytes = file.getBytes();
+            String orig = file.getOriginalFilename() != null ? file.getOriginalFilename() : "img.png";
+            String ext = orig.contains(".") ? orig.substring(orig.lastIndexOf(".")).toLowerCase() : ".png";
+            String filename = UUID.randomUUID().toString().replace("-", "") + ext;
+            String contentType = file.getContentType();
+            if (contentType == null || contentType.isBlank()) {
+                contentType = switch (ext) {
+                    case ".jpg", ".jpeg" -> "image/jpeg";
+                    case ".gif" -> "image/gif";
+                    case ".webp" -> "image/webp";
+                    default -> "image/png";
+                };
+            }
+
+            // Always keep a local copy for fallback/offline safety
             File dir = new File(localUploadDir);
             if (!dir.exists()) dir.mkdirs();
-            String orig = file.getOriginalFilename() != null ? file.getOriginalFilename() : "img.png";
-            String ext = orig.contains(".") ? orig.substring(orig.lastIndexOf(".")) : ".png";
-            String filename = UUID.randomUUID().toString().replace("-", "") + ext;
-            File dest = new File(dir, filename);
-            file.transferTo(dest);
+            java.nio.file.Files.write(new File(dir, filename).toPath(), bytes);
 
-            boolean ossConfigured = ossAccessKeyId != null && !ossAccessKeyId.startsWith("YOUR_");
+            boolean ossConfigured = ossAccessKeyId != null && !ossAccessKeyId.isBlank() && !ossAccessKeyId.startsWith("YOUR_")
+                    && ossAccessKeySecret != null && !ossAccessKeySecret.isBlank() && !ossAccessKeySecret.startsWith("YOUR_");
+
             String url = "/prod-api/uploads/" + filename;
-            return ApiResponse.ok("上传成功", Map.of(
-                    "url", url,
-                    "storage", ossConfigured ? "aliyun-oss (" + ossBucket + ")" : "local-fallback",
-                    "bucket", ossBucket,
-                    "endpoint", ossEndpoint
-            ));
+            String storage = "local-fallback";
+            String ossNote = "";
+            if (ossConfigured) {
+                try {
+                    String objectKey = "campus-dining/" + filename;
+                    url = uploadToAliyunOss(bytes, objectKey, contentType);
+                    storage = "aliyun-oss (" + ossBucket + ")";
+                } catch (Exception ossEx) {
+                    ossNote = ossEx.getMessage();
+                }
+            }
+
+            Map<String, Object> data = new LinkedHashMap<>();
+            data.put("url", url);
+            data.put("storage", storage);
+            data.put("bucket", ossBucket);
+            data.put("endpoint", ossEndpoint);
+            if (!ossNote.isBlank()) {
+                data.put("ossFallbackReason", ossNote);
+            }
+            return ApiResponse.ok("上传成功", data);
         } catch (Exception e) {
             return ApiResponse.error(500, "文件上传失败: " + e.getMessage());
         }

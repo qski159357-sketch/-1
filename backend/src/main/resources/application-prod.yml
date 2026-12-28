@@ -25,7 +25,7 @@ oss:
   endpoint: ${OSS_ENDPOINT:oss-cn-beijing.aliyuncs.com}
   accessKeyId: ${OSS_ACCESS_KEY_ID:YOUR_PROD_OSS_ACCESS_KEY_ID}
   accessKeySecret: ${OSS_ACCESS_KEY_SECRET:YOUR_PROD_OSS_ACCESS_KEY_SECRET}
-  bucketName: ${OSS_BUCKET_NAME:campus-dining-prod}
+  bucketName: ${OSS_BUCKET_NAME:qsk-s}
   localUploadDir: /opt/campus/uploads
 
 # 百度千帆大模型生产环境配置 (对应 PPT 第53-54页)
